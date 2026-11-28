@@ -9,11 +9,12 @@ Grafana nạp mọi file `.yaml`/`.yml` ở thư mục này khi khởi động (
   (T072-bieu-thuc-1) và `nguong.json` (sha256 c8f448543c2f…, tính máy móc từ E2 theo T072-chon-nguong-2). Đợt dọn 11/2026
   chỉ đổi `folder` và tên nhóm; biểu thức, ngưỡng, UID, `title`, nhãn và đích gửi giữ nguyên. Không sửa tay phần khác.
 - UID `t072-*` và nhãn `t072_*` **giữ tên cũ**: `rca/online/incidents.py` lấy mã luật từ nhãn `t072_uid`, lớp sự cố từ
-  `t072_loai`; tiêu chí E5 và hồ sơ cũ ở repo RCA dẫn theo UID.
+  `t072_loai`; hồ sơ cũ ở repo RCA (E3, E5) dẫn theo UID.
 - `title` đổi sang tên đọc được (T-077, 11/2026); chỉ `title` đổi, biểu thức, ngưỡng, UID, nhãn, đích gửi giữ nguyên.
   An toàn với nhánh `rulename` của `incidents.ma_luat`: Grafana 13.3.0 giữ nhãn tự đặt của luật (gồm `t072_uid`) trên
   cảnh báo `DatasourceError` (`pkg/services/ngalert/state/cache.go` `expandAnnotationsAndLabels`, `compat.go`
-  `errorAlert`), và các luật đặt `noDataState` OK/Alerting nên không sinh `DatasourceNoData`. Đổi `title` làm
+  `errorAlert`; phép thử cùng digest image trên laptop: repo RCA `results/T-077/thu-grafana/`), và các luật đặt
+  `noDataState` OK/Alerting nên không sinh `DatasourceNoData`. Đổi `title` làm
   fingerprint của cảnh báo mới khác cảnh báo cũ (`alertname` = `title`); ca đã lưu không đổi.
 - Định tuyến đặt ở từng luật (`notification_settings`), không đổi cây chính sách thông báo hiện có.
 - Các file gỡ luật thử và hoàn tác của E3/E5 đã bỏ khỏi `main` (tag `truoc-don-2026-11`), sau khi kiểm luật thử và
