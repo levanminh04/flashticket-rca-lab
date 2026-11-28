@@ -22,7 +22,7 @@ Không file nào đọc sổ tiêm, tên ô hay đáp án.
     install -d -m 0700 /srv/flashticket-rca/runs/<ngày>-online/spool      # tạo trước bằng ubuntu (create_host_path: false)
     cd /opt/flashticket-rca/observability/alert-receiver; E=/srv/flashticket-rca/alerts/receiver.env   # đặt T073_SPOOL_DIR cho lượt
     docker compose -p t073-webhook --env-file $E -f compose.yaml up -d t073-webhook
-    # Grafana contact point (webhook): http://t073-webhook:8080/t073/canh-bao
+    # Grafana contact point (webhook): http://t073-webhook:8080/canh-bao
     # dừng riêng bộ này: docker compose -p t073-webhook --env-file $E -f compose.yaml stop t073-webhook   (spool giữ trên host;
     # không dùng down vì cùng project có bộ nhận nhẹ t072-bo-nhan chạy liên tục)
     # chi tiết, cả bộ nhận E3 của T-072: repo RCA results/T-073/trien-khai-bo-nhan.md

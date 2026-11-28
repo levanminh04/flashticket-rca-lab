@@ -7,13 +7,17 @@ nhận không bị trễ bởi xử lý và để mọi bản ghi gốc được
 
 Không đọc sổ tiêm hay nhãn. Thân webhook là dữ liệu của luật cảnh báo (tín hiệu quan sát), không phải nhãn.
 
-Dùng: python3 -B webhook_receiver.py --nghe <ip>:<cổng> --duong-dan /t073/canh-bao --spool <thư mục>
+Dùng: python3 -B webhook_receiver.py --nghe <ip>:<cổng> --duong-dan /canh-bao --spool <thư mục>
       GET <duong-dan>/song → 200 (kiểm sống). POST <duong-dan> → ghi spool.
 Spool: <thư mục>/canh-bao-YYYYMMDD.jsonl, mỗi dòng: {seq, nhan_webhook_utc, nhan_epoch_ns, nguon, duong_dan,
        content_type, do_dai, sha256_than, than (JSON đã parse, hoặc null + than_tho khi không parse được)}.
 Tùy chọn --token-file: file chứa một chuỗi; khi có, yêu cầu phải mang `Authorization: Bearer <chuỗi>` (Grafana
 contact point webhook hỗ trợ Authorization header). Token không được ghi vào spool hay log.
 """
+
+# spool đơn giản là một thư mục trên ổ đĩa chứa các file JSONL
+# Dùng JSONL vì tiện hơn, tối ưu RAM hơn, mỗi cần grafana gọi đến thì ghi vào cuối file, không cần đọc toàn bộ cấu trúc JSON để chèn đúng
+
 import argparse
 import datetime
 import hashlib
@@ -30,6 +34,7 @@ LOCK = threading.Lock()
 STATE = {'seq': 0}
 
 
+# 	Ghi cảnh báo vào file
 def ghi_spool(spool, rec):
     day = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d')
     p = Path(spool) / f'canh-bao-{day}.jsonl'
@@ -100,7 +105,7 @@ def tao_handler(duong_dan, spool, token):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--nghe', required=True, help='ip:cổng')
-    ap.add_argument('--duong-dan', default='/t073/canh-bao')
+    ap.add_argument('--duong-dan', default='/canh-bao')
     ap.add_argument('--spool', required=True)
     ap.add_argument('--token-file')
     a = ap.parse_args()

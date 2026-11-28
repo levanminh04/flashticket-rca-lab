@@ -1,7 +1,7 @@
 # Bộ nhận webhook cảnh báo trên mạng Docker của Grafana (T-073 W5 và T-072 E3; HOP-DONG T-070 I12; Minh duyệt cách
 # nối (b) 20/11). Project Compose RIÊNG, gắn vào mạng của project quan sát (khai external) để Grafana gọi theo tên:
 #   t072-bo-nhan  (bộ nhận nhẹ của T-072, kiểm giao nhận ở E3):  http://t072-bo-nhan:9172/t072
-#   t073-webhook  (bộ nhận chế độ (b) của T-073, dùng ở E5):     http://t073-webhook:8080/t073/canh-bao
+#   t073-webhook  (bộ nhận chế độ (b) của T-073, dùng ở E5):     http://t073-webhook:8080/canh-bao
 # Vì sao project riêng, không thêm service vào compose.yaml: `up`/`down` project này không tạo lại, không khởi động lại
 # service nào của flash-ticket-obs-pinned (Prometheus, Grafana, Collector...); compose.yaml chính giữ nguyên byte.
 # Không mở cổng ra host: chỉ container trên mạng flash-ticket-obs-pinned_default gọi được (không đổi tường lửa).
@@ -34,7 +34,7 @@ services:
   t073-webhook:
     <<: *chung
     container_name: flash-ticket-t073-webhook
-    command: [python, -B, /app/webhook_receiver.py, --nghe, 0.0.0.0:8080, --duong-dan, /t073/canh-bao, --spool, /spool]
+    command: [python, -B, /app/webhook_receiver.py, --nghe, 0.0.0.0:8080, --duong-dan, /canh-bao, --spool, /spool]
     volumes:
     - {type: bind, source: ../../rca/online, target: /app, read_only: true, bind: {create_host_path: false}}
     - type: bind
@@ -45,7 +45,7 @@ services:
       obs:
         aliases: [t073-webhook]
     healthcheck:
-      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/t073/canh-bao/song', timeout=3)"]
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/canh-bao/song', timeout=3)"]
       interval: 30s
       timeout: 5s
       retries: 3
