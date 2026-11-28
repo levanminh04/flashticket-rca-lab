@@ -282,8 +282,14 @@ sudo -n docker run -d --name rca-tai-{tag} --user "$(id -u):$(id -g)" --network 
             'labCommit': manifest['labCommit'], 'preflight': metadata}
 
 
+def inspect(tag):
+    """State và ID của container mang tên rca-tai-<tag>, trong cùng một lần inspect (T-070 REVIEW-6 R1)."""
+    return json.loads(ssh('tai', "sudo -n docker inspect rca-tai-" + tag
+                          + """ --format '{"id":{{json .Id}},"state":{{json .State}}}'"""))
+
+
 def get(tag):
-    return json.loads(ssh('tai', "sudo -n docker inspect rca-tai-" + tag + " --format '{{json .State}}'"))
+    return inspect(tag)['state']
 
 
 def stop(tag):
@@ -381,7 +387,8 @@ def main():
                 cfg = json.loads(source('k6/cau-hinh.json'))
                 return preflight(cfg['maxVUs'])
             return receive(args.tag)
-    return {'tag': args.tag, 'state': get(args.tag)}
+    i = inspect(args.tag)
+    return {'tag': args.tag, 'state': i['state'], 'containerId': i['id']}
 
 
 if __name__ == '__main__':

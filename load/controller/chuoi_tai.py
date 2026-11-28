@@ -280,14 +280,12 @@ class Chuoi:
             self.ghi('tag_da_dung', tag=tag, loi=loi, ly_do='tag đã có dấu vết; người vận hành kiểm lịch, dùng tag mới')
             return 'tag_da_dung'
         g = self.tl('get', '--tag', tag, timeout=180)
-        if g.get('ok'):  # start báo lỗi nhưng container có: chỉ nhận khi container thuộc đúng lần phát này
-            st = g['result']['state']
-            dung_lan, ly_do = self.cua_lan_nay(tag, st)
-            if not dung_lan:
-                self.ghi('container_cu', tag=tag, state=st, ly_do=ly_do)
-                return 'chua_xac_minh'
-            self.ghi('phat_co_container', tag=tag, state=st)
-            return None
+        if g.get('ok'):
+            # start báo lỗi nên không có containerId của lần phát này: container cùng tên có thể là của lượt cũ
+            # (ví dụ start bị từ chối vì container cũ đang chạy). Không chấm, không nhận (T-070 REVIEW-6 R1).
+            self.ghi('chua_xac_minh', tag=tag, ly_do='start lỗi nhưng có container cùng tên; không có ID lần phát',
+                     state=g['result'].get('state'), container_id=g['result'].get('containerId'), loi_start=loi)
+            return 'chua_xac_minh'
         # get lỗi không phân biệt "không có container" với lỗi SSH (tai_linux giấu stderr), nên chỉ ghi `hong`
         # khi chính lỗi start chứng minh lượt chưa tới `docker run`.
         o_buoc_run = 'docker run' in loi or 'set -euo pipefail' in loi
@@ -300,9 +298,16 @@ class Chuoi:
         self.ghi('hong', tag=tag, ly_do='start lỗi trước docker run', loi_chung=chung)
         return 'loi_chung' if chung else 'hong_start'
 
-    def cua_lan_nay(self, tag, st):
-        """Container `st` (docker inspect State) có thuộc lần phát đang theo dõi không: bắt đầu không sớm hơn mốc
-        `sap_phat` cuối của tag quá LECH_DONG_HO_S. Không có mốc hoặc mốc hỏng → không nhận."""
+    def cua_lan_nay(self, tag, st, cid=None):
+        """Container (`st` = docker inspect State, `cid` = ID từ `get`) có thuộc lần phát đang theo dõi không: ID
+        trùng `containerId` mà `start` trả trong bản ghi `phat` cuối (T-070 REVIEW-6 R1), và bắt đầu không sớm hơn
+        mốc `sap_phat` cuối quá LECH_DONG_HO_S. Thiếu ID, lệch ID, không có mốc hoặc mốc hỏng → không nhận."""
+        ids = [str(p.get('ket_qua', {}).get('containerId') or '') for p in self.cua_tag(tag, 'phat')]
+        id_phat = ids[-1].strip() if ids else ''
+        if not id_phat or not cid:
+            return False, f'thiếu ID để đối chiếu (phat: {id_phat or "không có"}, get: {cid or "không có"})'
+        if cid != id_phat:
+            return False, f'container {cid[:12]} khác container của lần phát {id_phat[:12]}'
         moc = self.cua_tag(tag, 'sap_phat')
         try:
             t0 = dt.datetime.fromisoformat(moc[-1]['utc']).timestamp()
@@ -332,7 +337,7 @@ class Chuoi:
             if g.get('ok'):
                 loi_lien = 0
                 st = g['result']['state']
-                dung_lan, ly_do = self.cua_lan_nay(tag, st)
+                dung_lan, ly_do = self.cua_lan_nay(tag, st, g['result'].get('containerId'))
                 if not dung_lan:  # cả nhánh tiếp nhận sau gián đoạn: không chấm container của lượt cũ
                     return 'chua_xac_minh', ly_do
                 if not st.get('Running'):
@@ -367,6 +372,9 @@ class Chuoi:
             g = self.tl('get', '--tag', tag, timeout=180)
             try:
                 st = g['result']['state']
+                dung_lan, ly_do = self.cua_lan_nay(tag, st, g['result'].get('containerId'))
+                if not dung_lan:
+                    raise ValueError(ly_do)
                 if st.get('Running'):
                     raise ValueError('get lại thấy Running')
                 bd, kt = self.moc(st)
@@ -401,9 +409,10 @@ class Chuoi:
             return 'tag_da_dung'
         if buoc != 'chua_phat':
             self.ghi('tiep_nhan', tag=tag, buoc=buoc)
-        if buoc == 'can_cho' and not (self.cua_tag(tag, 'phat') or self.cua_tag(tag, 'phat_co_container')):
-            # Chỉ có `sap_phat` (mất kết quả start): container cùng tên có thể là của lượt cũ dù giờ bắt đầu khớp
-            # trong LECH_DONG_HO_S. Không chấm, không nhận; người vận hành xác minh (T-070 REVIEW-5 R1).
+        if buoc == 'can_cho' and not self.cua_tag(tag, 'phat'):
+            # Không có `phat` (mất kết quả start, hoặc nhật ký cũ chỉ có `phat_co_container`): không có containerId
+            # để đối chiếu, container cùng tên có thể là của lượt cũ. Không chấm, không nhận; người vận hành xác minh
+            # (T-070 REVIEW-5 R1, REVIEW-6 R1).
             self.ghi('chua_xac_minh', tag=tag,
                      ly_do='tiếp nhận khi chưa có kết quả start; không chứng minh được container thuộc lần phát này')
             return 'chua_xac_minh'

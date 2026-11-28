@@ -79,31 +79,45 @@ def nap_sau_v082():
     return S
 
 
-CAN_CHEP = ('service-graph', 'du-lieu')  # du-lieu (có chỉ mục) chép SAU CÙNG: chỉ mục là dấu chép xong
+CAN_CHEP = ('service-graph', 'du-lieu')  # du-lieu (có chỉ mục) công bố SAU CÙNG: chỉ mục là dấu khởi tạo xong
+TAM = '.khoi-tao-tam'  # dựng ở đây (cùng hệ tệp) rồi đổi tên từng cây; chỉ mục chỉ xuất hiện khi cây đã đủ
 
 
 def khoi_tao(ra, chi_muc_nguon, kieu, BAN):
-    R = pathlib.Path(ra) / 'du-lieu'
+    goc = pathlib.Path(ra)
+    R = goc / 'du-lieu'
     if (R / 'chi-muc-ban.json').exists():
-        if kieu.startswith('chep:') and not (pathlib.Path(ra) / 'service-graph').is_dir():
+        if kieu.startswith('chep:') and not (goc / 'service-graph').is_dir():
             raise SystemExit(f'{ra} có chỉ mục nhưng thiếu service-graph (chép dở); giữ nguyên để kiểm (T-070 REVIEW-5 R2)')
         return 'da_co'
+    tam = goc / TAM
+    if os.path.lexists(tam):
+        raise SystemExit(f'{tam} còn từ lần khởi tạo bị ngắt; giữ nguyên để kiểm (T-070 REVIEW-6 R2)')
+    can = CAN_CHEP if kieu.startswith('chep:') else ('du-lieu',)
+    co_san = [x for x in can if os.path.lexists(goc / x)]
+    if co_san:
+        raise SystemExit(f'{ra} đã có {", ".join(co_san)} nhưng chưa có chỉ mục (khởi tạo dở); giữ nguyên để kiểm')
     if kieu.startswith('chep:'):
         src = kiem_nguon_chep(kieu.split(':', 1)[1])
         thieu = [x for x in ('du-lieu/chi-muc-ban.json', 'service-graph') if not (src / x).exists()]
         if thieu:
             raise SystemExit(f'nguồn chép {src} thiếu {", ".join(thieu)}; không khởi tạo (T-070 REVIEW-5 R2)')
-        co_san = [x for x in CAN_CHEP if os.path.lexists(pathlib.Path(ra) / x)]
-        if co_san:
-            raise SystemExit(f'{ra} đã có {", ".join(co_san)} nhưng chưa có chỉ mục (chép dở); giữ nguyên để kiểm')
+        tam.mkdir(parents=True)
         for sub in CAN_CHEP:
-            shutil.copytree(src / sub, pathlib.Path(ra) / sub, symlinks=True)
+            shutil.copytree(src / sub, tam / sub, symlinks=True)
+        # Đổi tên thư mục là nguyên tử trên cùng hệ tệp; du-lieu sau cùng (T-070 REVIEW-6 R2).
+        for sub in CAN_CHEP:
+            os.rename(tam / sub, goc / sub)
+        tam.rmdir()
         return 'chep'
     idx = json.loads(pathlib.Path(chi_muc_nguon).read_text(encoding='utf-8'))
     ban = [dict(b, cac_ca=[]) for b in idx['ban'] if b['ban'] == BAN]
-    (R / BAN).mkdir(parents=True, exist_ok=True)
-    (R / 'chi-muc-ban.json').write_text(json.dumps(dict(idx, ban=ban), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-    (R / BAN / 'chi-muc.json').write_text(json.dumps({'su_co': []}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    T = tam / 'du-lieu'
+    (T / BAN).mkdir(parents=True)
+    (T / BAN / 'chi-muc.json').write_text(json.dumps({'su_co': []}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    (T / 'chi-muc-ban.json').write_text(json.dumps(dict(idx, ban=ban), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    os.rename(T, R)
+    tam.rmdir()
     return 'rong'
 
 
