@@ -86,6 +86,7 @@ QUA_HAN_S = float(os.environ.get('CHUOI_TAI_QUA_HAN_S', '900'))   # quá seconds
 SAU_STOP_S = float(os.environ.get('CHUOI_TAI_SAU_STOP_S', '300'))  # sau stop chờ thêm tối đa 300 s
 GET_LOI_TOI_DA = 20
 KHUC_S = 600  # I11: mỗi truy vấn đọc ≤ 10 phút
+LOI_ID_RECEIVE = ('Container ID mismatch', 'Cannot read container ID')  # tai_linux.receive (REVIEW-7 R1)
 LECH_DONG_HO_S = 120  # container chỉ thuộc lần phát này nếu bắt đầu sau mốc sap_phat trừ khoảng lệch đồng hồ obs ↔ máy tải
 
 
@@ -302,8 +303,7 @@ class Chuoi:
         """Container (`st` = docker inspect State, `cid` = ID từ `get`) có thuộc lần phát đang theo dõi không: ID
         trùng `containerId` mà `start` trả trong bản ghi `phat` cuối (T-070 REVIEW-6 R1), và bắt đầu không sớm hơn
         mốc `sap_phat` cuối quá LECH_DONG_HO_S. Thiếu ID, lệch ID, không có mốc hoặc mốc hỏng → không nhận."""
-        ids = [str(p.get('ket_qua', {}).get('containerId') or '') for p in self.cua_tag(tag, 'phat')]
-        id_phat = ids[-1].strip() if ids else ''
+        id_phat = self.id_phat(tag)
         if not id_phat or not cid:
             return False, f'thiếu ID để đối chiếu (phat: {id_phat or "không có"}, get: {cid or "không có"})'
         if cid != id_phat:
@@ -370,11 +370,13 @@ class Chuoi:
         except (IndexError, KeyError, TypeError, ValueError) as e:
             # bản ghi `xong` thiếu/sai mốc: get lại một lần (container đã dừng thì mốc không đổi)
             g = self.tl('get', '--tag', tag, timeout=180)
+            if g.get('ok'):
+                dung_lan, ly_do = self.cua_lan_nay(tag, g['result'].get('state') or {}, g['result'].get('containerId'))
+                if not dung_lan:  # container khác lần phát: không chấm, không nhận (T-070 REVIEW-7 R1)
+                    self.ghi('chua_xac_minh', tag=tag, ly_do=ly_do, buoc='kiem')
+                    return 'sai_nhan_dang'
             try:
                 st = g['result']['state']
-                dung_lan, ly_do = self.cua_lan_nay(tag, st, g['result'].get('containerId'))
-                if not dung_lan:
-                    raise ValueError(ly_do)
                 if st.get('Running'):
                     raise ValueError('get lại thấy Running')
                 bd, kt = self.moc(st)
@@ -388,9 +390,22 @@ class Chuoi:
                  tag=tag, ket_qua=ct)
         return kl
 
+    def id_phat(self, tag):
+        ids = [str(p.get('ket_qua', {}).get('containerId') or '') for p in self.cua_tag(tag, 'phat')]
+        return ids[-1].strip() if ids else ''
+
     def nhan(self, tag):
+        """True: đã nhận; False: receive lỗi 3 lần; None: không nhận vì không xác định được container (R1)."""
+        cid = self.id_phat(tag)
+        if not cid:
+            self.ghi('chua_xac_minh', tag=tag, ly_do='không có containerId của lần phát; không nhận', buoc='nhan')
+            return None
         for lan in range(1, 4):
-            r = self.tl('receive', '--tag', tag, timeout=900)
+            r = self.tl('receive', '--tag', tag, '--container-id', cid, timeout=900)
+            loi = str(r.get('error', ''))
+            if not r.get('ok') and loi.startswith(LOI_ID_RECEIVE):
+                self.ghi('chua_xac_minh', tag=tag, ly_do='receive từ chối vì ID container', loi=loi, buoc='nhan')
+                return None
             if r.get('ok'):
                 self.ghi('nhan', tag=tag, ket_qua={k: r['result'].get(k) for k in
                                                    ('destination', 'hashesMatched', 'outputsManifestSha256')})
@@ -433,13 +448,18 @@ class Chuoi:
         if buoc == 'can_kiem':
             self.trang_thai(tag=tag, buoc='kiem_telemetry', thu_tu=l['thu_tu'])
             kl = self.kiem(tag)
+            if kl == 'sai_nhan_dang':  # container khác lần phát: dừng trước receive (T-070 REVIEW-7 R1)
+                return 'chua_xac_minh'
             buoc = 'can_nhan'  # lượt đã xong: vẫn nhận dữ liệu kể cả khi chưa kiểm được; dừng chuỗi ở dưới
         if buoc == 'can_nhan':
             if self.cua_tag(tag, 'nhan'):
                 self.ghi('bo_qua_nhan', tag=tag, ly_do='đã nhận ở lần chạy trước')
             else:
                 self.trang_thai(tag=tag, buoc='receive', thu_tu=l['thu_tu'])
-                if not self.nhan(tag) and kl == 'dat':
+                nh = self.nhan(tag)
+                if nh is None:
+                    return 'chua_xac_minh'
+                if not nh and kl == 'dat':
                     return 'nhan_chua_duoc'
         if kl != 'dat':
             return kl  # chua_kiem_duoc | mat_telemetry: không phát lượt kế

@@ -86,13 +86,13 @@ TAM = '.khoi-tao-tam'  # dựng ở đây (cùng hệ tệp) rồi đổi tên t
 def khoi_tao(ra, chi_muc_nguon, kieu, BAN):
     goc = pathlib.Path(ra)
     R = goc / 'du-lieu'
+    tam = goc / TAM
+    if os.path.lexists(tam):  # kiểm trước da_co: còn thư mục tạm thì dừng cả khi chỉ mục đã có (T-070 REVIEW-7 R3)
+        raise SystemExit(f'{tam} còn từ lần khởi tạo bị ngắt; giữ nguyên để kiểm (T-070 REVIEW-6 R2)')
     if (R / 'chi-muc-ban.json').exists():
         if kieu.startswith('chep:') and not (goc / 'service-graph').is_dir():
             raise SystemExit(f'{ra} có chỉ mục nhưng thiếu service-graph (chép dở); giữ nguyên để kiểm (T-070 REVIEW-5 R2)')
         return 'da_co'
-    tam = goc / TAM
-    if os.path.lexists(tam):
-        raise SystemExit(f'{tam} còn từ lần khởi tạo bị ngắt; giữ nguyên để kiểm (T-070 REVIEW-6 R2)')
     can = CAN_CHEP if kieu.startswith('chep:') else ('du-lieu',)
     co_san = [x for x in can if os.path.lexists(goc / x)]
     if co_san:

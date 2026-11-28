@@ -300,23 +300,46 @@ def stop(tag):
                                      ignore_stop=True).decode().splitlines()}
 
 
-def receive(tag):
-    if get(tag)['Running']:
+def receive(tag, container_id=None):
+    """`container_id` (tùy chọn): ID container của lần phát; lệch thì từ chối trước khi xuất (T-070 REVIEW-7 R1).
+    Log/state đọc theo ID của lần inspect này, không theo tên; ID ghi vào container-id.txt của bản xuất."""
+    i = inspect(tag)
+    cid = str(i.get('id') or '')
+    if not re.fullmatch('[0-9a-f]{64}', cid):
+        raise Failure('Cannot read container ID; receive refused, data retained')
+    if container_id and cid != container_id:
+        raise Failure('Container ID mismatch; receive refused, data retained')
+    if i['state']['Running']:
         raise Failure('Container is running; receive refused, data retained')
     root = '/srv/flashticket-rca/runs/' + tag
-    # Repeated receives preserve the first frozen export rather than rewriting its times/hashes.
+    # Repeated receives preserve the first frozen export rather than rewriting its times/hashes. Bản xuất cũ có
+    # container-id.txt khác ID hiện tại, hoặc thiếu file này khi bên gọi đòi ID → từ chối, giữ dữ liệu.
+    can_id = '1' if container_id else '0'
     command = f'''set -euo pipefail
 cd {root}
-if [ ! -f outputs.sha256 ]; then
- sudo -n docker logs rca-tai-{tag} > container.log 2>&1
- sudo -n docker inspect rca-tai-{tag} --format '{{{{json .State}}}}' > state.json
+if [ -f outputs.sha256 ]; then
+ if [ -f container-id.txt ]; then
+  [ "$(cat container-id.txt)" = "{cid}" ] || {{ echo 'Export container ID mismatch' >&2; exit 3; }}
+ elif [ {can_id} = 1 ]; then
+  echo 'Export has no container ID' >&2; exit 3
+ fi
+else
+ printf '%s\\n' "{cid}" > container-id.txt
+ sudo -n docker logs {cid} > container.log 2>&1
+ sudo -n docker inspect {cid} --format '{{{{json .State}}}}' > state.json
  date -u --iso-8601=seconds > received-utc.txt
  sha256sum *.json *.js *.log *.txt *.csv inputs.sha256 > outputs.sha256.partial
  mv outputs.sha256.partial outputs.sha256
 fi
 sha256sum --status -c outputs.sha256
 '''
-    ssh('tai', 'bash -s', command.encode(), mutation=command)
+    try:
+        ssh('tai', 'bash -s', command.encode(), mutation=command)
+    except Failure as e:
+        # exit 3 chỉ do hai kiểm ID ở trên; nhãn lỗi SSH chứa cả lệnh nên không dò chữ trong thông báo.
+        if '(exit 3)' in str(e):
+            raise Failure('Container ID mismatch in existing export; receive refused, data retained') from None
+        raise
     destination = STATE / 'tai-out' / tag
     destination.mkdir(parents=True, exist_ok=True)
     run(['scp', '-r', *options('tai'), 'ubuntu@' + TARGETS['tai'][0] + ':' + root + '/.', str(destination)],
@@ -365,6 +388,7 @@ def main():
     parser.add_argument('--seconds', type=bounded(1, 3600), default=300)
     parser.add_argument('--buoc-tai', type=bounded(1, 3599), default=0)
     parser.add_argument('--multiplier', type=bounded(1, 3), default=1)
+    parser.add_argument('--container-id')  # receive: ID container của lần phát (T-070 REVIEW-7 R1)
     args = parser.parse_args()
     if args.tag and not re.fullmatch('[a-z0-9][a-z0-9-]{0,47}', args.tag):
         raise Failure('Invalid tag')
@@ -386,7 +410,9 @@ def main():
             if args.command == 'test-duong':
                 cfg = json.loads(source('k6/cau-hinh.json'))
                 return preflight(cfg['maxVUs'])
-            return receive(args.tag)
+            if args.container_id and not re.fullmatch('[0-9a-f]{64}', args.container_id):
+                raise Failure('Invalid container ID')
+            return receive(args.tag, args.container_id)
     i = inspect(args.tag)
     return {'tag': args.tag, 'state': i['state'], 'containerId': i['id']}
 
