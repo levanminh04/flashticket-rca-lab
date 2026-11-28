@@ -79,15 +79,25 @@ def nap_sau_v082():
     return S
 
 
+CAN_CHEP = ('service-graph', 'du-lieu')  # du-lieu (có chỉ mục) chép SAU CÙNG: chỉ mục là dấu chép xong
+
+
 def khoi_tao(ra, chi_muc_nguon, kieu, BAN):
     R = pathlib.Path(ra) / 'du-lieu'
     if (R / 'chi-muc-ban.json').exists():
+        if kieu.startswith('chep:') and not (pathlib.Path(ra) / 'service-graph').is_dir():
+            raise SystemExit(f'{ra} có chỉ mục nhưng thiếu service-graph (chép dở); giữ nguyên để kiểm (T-070 REVIEW-5 R2)')
         return 'da_co'
     if kieu.startswith('chep:'):
         src = kiem_nguon_chep(kieu.split(':', 1)[1])
-        for sub in ('du-lieu', 'service-graph'):
-            if (src / sub).exists():
-                shutil.copytree(src / sub, pathlib.Path(ra) / sub, symlinks=True)
+        thieu = [x for x in ('du-lieu/chi-muc-ban.json', 'service-graph') if not (src / x).exists()]
+        if thieu:
+            raise SystemExit(f'nguồn chép {src} thiếu {", ".join(thieu)}; không khởi tạo (T-070 REVIEW-5 R2)')
+        co_san = [x for x in CAN_CHEP if os.path.lexists(pathlib.Path(ra) / x)]
+        if co_san:
+            raise SystemExit(f'{ra} đã có {", ".join(co_san)} nhưng chưa có chỉ mục (chép dở); giữ nguyên để kiểm')
+        for sub in CAN_CHEP:
+            shutil.copytree(src / sub, pathlib.Path(ra) / sub, symlinks=True)
         return 'chep'
     idx = json.loads(pathlib.Path(chi_muc_nguon).read_text(encoding='utf-8'))
     ban = [dict(b, cac_ca=[]) for b in idx['ban'] if b['ban'] == BAN]

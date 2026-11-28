@@ -143,8 +143,11 @@ class Chuoi:
 
     def buoc_tag(self, tag):
         """Trạng thái hiện tại của tag theo nhật ký."""
-        if self.cua_tag(tag, 'tag_da_dung'):
-            return 'tag_da_dung'  # tai_linux từ chối tag: lượt chưa phát, mọi container/dữ liệu cùng tên là của lượt cũ
+        if self.cua_tag(tag, 'tag_da_dung') or any(str(d.get('loi', '')).startswith('Tag already used')
+                                                    for d in self.cua_tag(tag, 'phat_loi')):
+            # tai_linux từ chối tag: lượt chưa phát, mọi container/dữ liệu cùng tên là của lượt cũ. Đọc cả `phat_loi`
+            # vì tiến trình có thể dừng trước khi ghi `tag_da_dung` (T-070 REVIEW-5 R1).
+            return 'tag_da_dung'
         if self.cua_tag(tag, 'hong'):
             return 'ket_thuc_hong'
         co_nhan = bool(self.cua_tag(tag, 'nhan'))
@@ -398,6 +401,12 @@ class Chuoi:
             return 'tag_da_dung'
         if buoc != 'chua_phat':
             self.ghi('tiep_nhan', tag=tag, buoc=buoc)
+        if buoc == 'can_cho' and not (self.cua_tag(tag, 'phat') or self.cua_tag(tag, 'phat_co_container')):
+            # Chỉ có `sap_phat` (mất kết quả start): container cùng tên có thể là của lượt cũ dù giờ bắt đầu khớp
+            # trong LECH_DONG_HO_S. Không chấm, không nhận; người vận hành xác minh (T-070 REVIEW-5 R1).
+            self.ghi('chua_xac_minh', tag=tag,
+                     ly_do='tiếp nhận khi chưa có kết quả start; không chứng minh được container thuộc lần phát này')
+            return 'chua_xac_minh'
         if buoc == 'chua_phat':
             kq = self.phat(l)
             if kq:
