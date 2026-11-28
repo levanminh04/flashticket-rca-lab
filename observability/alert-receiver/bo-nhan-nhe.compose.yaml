@@ -1,0 +1,50 @@
+# Bộ nhận webhook nhẹ, chạy liên tục (T-072 E3, I12): ghi nguyên văn mọi cảnh báo Grafana gửi vào
+# /srv/flashticket-rca/alerts/bo-nhan/webhook.jsonl để kiểm giao nhận. Không phải bộ nhận RCA chế độ (b)
+# (file rca-webhook.compose.yaml, cùng project rca-canh-bao; Compose có thể báo "orphan containers" cho service
+# của file kia: bình thường, KHÔNG dùng --remove-orphans).
+# Grafana gọi theo tên trên mạng của project quan sát: http://bo-nhan-nhe:9172/t072 (contact point
+# `t072-bo-nhan-nhe`; đường /t072 do bo_nhan.py nhận, giữ nguyên).
+#
+# File env chung: /srv/flashticket-rca/alerts/receiver.env (RCA_WEBHOOK_IMAGE, BO_NHAN_RA_DIR). Chạy từ
+# /opt/flashticket-rca/observability/alert-receiver:
+#   E=/srv/flashticket-rca/alerts/receiver.env
+#   docker compose -p rca-canh-bao --env-file $E -f bo-nhan-nhe.compose.yaml up -d
+#   dừng: docker compose -p rca-canh-bao --env-file $E -f bo-nhan-nhe.compose.yaml stop   (thư mục ra giữ nguyên)
+# Thư mục ra phải có sẵn, do ubuntu tạo (create_host_path: false).
+name: rca-canh-bao
+services:
+  bo-nhan-nhe:
+    image: ${RCA_WEBHOOK_IMAGE:?đặt RCA_WEBHOOK_IMAGE=python@sha256:<digest> (xem results/T-073/trien-khai-bo-nhan.md)}
+    user: ${RCA_UID:-1001}:${RCA_GID:-1001}  # ubuntu: chủ /srv/flashticket-rca/alerts (700)
+    environment:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+    read_only: true
+    mem_limit: 64m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    container_name: flash-ticket-bo-nhan-nhe
+    # bo_nhan.py gắn chỉ đọc; checkout triển khai phải chứa file này (thiếu thì `up` lỗi vì create_host_path: false).
+    command: [python, -B, /app/bo_nhan.py, --nghe, 0.0.0.0:9172, --ra, /ra/webhook.jsonl]
+    volumes:
+    - {type: bind, source: ., target: /app, read_only: true, bind: {create_host_path: false}}
+    - type: bind
+      source: ${BO_NHAN_RA_DIR:?đặt BO_NHAN_RA_DIR=/srv/flashticket-rca/alerts/bo-nhan}
+      target: /ra
+      bind: {create_host_path: false}
+    networks:
+      obs:
+        aliases: [bo-nhan-nhe]
+    healthcheck:  # bo_nhan.py không có GET; kiểm cổng nghe
+      test: [CMD, python, -c, "import socket; socket.create_connection(('127.0.0.1', 9172), 3).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+networks:
+  obs:
+    external: true
+    name: flash-ticket-obs-pinned_default

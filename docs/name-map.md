@@ -58,13 +58,20 @@ Hồ sơ cũ ở repo RCA vẫn ghi tên cũ; bảng này giúp tra ngược.
 | `/opt/flash-ticket-infra` | `/opt/flashticket/infra` |
 | Mọi thứ cũ còn lại | `/srv/flashticket-rca/archive/2026-11/` (giữ tên cũ; có `README.md` chỉ mục) |
 
+| `observability/alert-receiver/compose.yaml` (một file, project `t073-webhook`) | `observability/alert-receiver/rca-webhook.compose.yaml` + `bo-nhan-nhe.compose.yaml` (project `rca-canh-bao`; T-077) |
+| service/alias/container `t073-webhook` / `flash-ticket-t073-webhook` | `rca-webhook` / `flash-ticket-rca-webhook` (T-077) |
+| service/alias/container `t072-bo-nhan` / `flash-ticket-t072-bo-nhan` | `bo-nhan-nhe` / `flash-ticket-bo-nhan-nhe` (T-077) |
+| biến `T073_WEBHOOK_IMAGE`, `T073_SPOOL_DIR`, `T073_UID`, `T073_GID`, `T072_RA_DIR` | `RCA_WEBHOOK_IMAGE`, `RCA_SPOOL_DIR`, `RCA_UID`, `RCA_GID`, `BO_NHAN_RA_DIR` (T-077) |
+| URL integration `http://t072-bo-nhan:9172/t072` | `http://bo-nhan-nhe:9172/t072` (T-077) |
+| `title` 11 luật `t072-p95-<route>`, `t072-loi-<route>`, `t072-live`, `t072-mat-do`, `t072-mat-gw` | "Độ trễ p95 cao – <Route>", "Tỷ lệ lỗi 5xx cao – <Route>", "Liveness lỗi", "Mất quan sát – thiếu lần dò liveness", "Mất quan sát – gateway không có mẫu mới" (T-077) |
+
 ## Tên giữ nguyên, có lý do
 
 | Tên | Vì sao giữ |
 |---|---|
 | UID dashboard `t065-l5-muc-luc`, `t065-l8b-rca`, `t065-l8b-phat-lai` | Dữ liệu đồ thị đã xuất ghi link `/d/t065-l8b-rca` (`detail__url`); link đã gửi trỏ theo UID |
-| UID, `title` và nhãn `t072_uid` của 11 luật cảnh báo; contact point `t072-bo-nhan-nhe` / `t072-webhook` | `rca/online/incidents.py` lấy mã luật từ nhãn `t072_uid` và `rulename`; hồ sơ cũ dẫn theo UID |
-| Project Compose `flash-ticket-obs-pinned`, `flash-ticket-infra`, `flash-ticket-<service>`, `flash-ticket-collector`, `flash-ticket-keycloak`, `t073-webhook`; container `flash-ticket-t072-bo-nhan` | Volume Docker (dữ liệu Grafana, Prometheus, Loki, Tempo, DB) gắn theo tên project; contact point gọi container theo tên |
+| UID và nhãn `t072_*` của 11 luật cảnh báo (`t072_uid`, `t072_loai`, `t072_tin_hieu`, …); contact point `t072-bo-nhan-nhe` / integration `t072-webhook` | `rca/online/incidents.py` lấy mã luật từ nhãn `t072_uid`, lớp sự cố từ `t072_loai`; tiêu chí E5 (`results/T-073/khai-truoc-e5.json`) và hồ sơ cũ dẫn theo UID; runbook demo thêm integration vào contact point theo tên. `title` đổi được (T-077): Grafana 13.3.0 giữ nhãn tự đặt của luật trên cảnh báo `DatasourceError` (`pkg/services/ngalert/state/cache.go` `expandAnnotationsAndLabels`, `compat.go` `errorAlert`), nên nhánh `rulename` của `incidents.ma_luat` không dùng tới; luật đặt `noDataState` OK/Alerting nên không có `DatasourceNoData` |
+| Project Compose `flash-ticket-obs-pinned`, `flash-ticket-infra`, `flash-ticket-<service>`, `flash-ticket-collector`, `flash-ticket-keycloak` | Volume Docker (dữ liệu Grafana, Prometheus, Loki, Tempo, DB) gắn theo tên project; contact point gọi container theo tên |
 | Tag image `ft-local/*:arm64-t067-36a3725d` | Image đang chạy và là đích hoàn tác |
 | Thư mục `results/T-*` trong bản chụp mã | Bản chụp phải giữ nguyên byte (`rca/method.lock`) |
 | `/opt/rca-tai` (máy tải) | Quyết định Q5 ngày 23/11/2026; `load/fixtures/fixture.py` còn dùng |

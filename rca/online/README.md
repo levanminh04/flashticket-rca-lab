@@ -18,13 +18,13 @@ Không file nào đọc sổ tiêm, tên ô hay đáp án.
 ## Chạy (exp-obs)
 
     # bộ nhận: container trên mạng Docker của Grafana (Minh duyệt cách (b), 20/11), project Compose riêng
-    # file env của lượt (T073_WEBHOOK_IMAGE, T073_SPOOL_DIR, T072_RA_DIR), dùng cho MỌI lệnh compose, kể cả down
-    install -d -m 0700 /srv/flashticket-rca/runs/<ngày>-online/spool      # tạo trước bằng ubuntu (create_host_path: false)
-    cd /opt/flashticket-rca/observability/alert-receiver; E=/srv/flashticket-rca/alerts/receiver.env   # đặt T073_SPOOL_DIR cho lượt
-    docker compose -p t073-webhook --env-file $E -f compose.yaml up -d t073-webhook
-    # Grafana contact point (webhook): http://t073-webhook:8080/canh-bao
-    # dừng riêng bộ này: docker compose -p t073-webhook --env-file $E -f compose.yaml stop t073-webhook   (spool giữ trên host;
-    # không dùng down vì cùng project có bộ nhận nhẹ t072-bo-nhan chạy liên tục)
+    # file env CỦA LƯỢT (RCA_WEBHOOK_IMAGE, RCA_SPOOL_DIR), dùng cho mọi lệnh compose của bộ này
+    install -d -m 0700 /srv/flashticket-rca/runs/<lượt>/spool      # tạo trước bằng ubuntu (create_host_path: false)
+    cd /opt/flashticket-rca/observability/alert-receiver; E=/srv/flashticket-rca/runs/<lượt>/receiver.env
+    docker compose -p rca-canh-bao --env-file $E -f rca-webhook.compose.yaml up -d
+    # Grafana integration (webhook): http://rca-webhook:8080/canh-bao
+    # dừng: docker compose -p rca-canh-bao --env-file $E -f rca-webhook.compose.yaml stop   (spool giữ trên host;
+    # bộ nhận nhẹ bo-nhan-nhe chạy liên tục ở bo-nhan-nhe.compose.yaml, cùng project: không dùng down/--remove-orphans)
     # chi tiết, cả bộ nhận E3 của T-072: repo RCA results/T-073/trien-khai-bo-nhan.md
     # bộ điều phối
     cd /opt/flashticket-rca

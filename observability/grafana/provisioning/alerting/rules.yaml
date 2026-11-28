@@ -9,7 +9,7 @@ contactPoints:
     type: webhook
     disableResolveMessage: false
     settings:
-      url: http://t072-bo-nhan:9172/t072
+      url: http://bo-nhan-nhe:9172/t072
       httpMethod: POST
 groups:
 - orgId: 1
@@ -18,7 +18,7 @@ groups:
   interval: 10s
   rules:
   - uid: t072-p95-booking
-    title: t072-p95-booking
+    title: 'Độ trễ p95 cao – Booking'
     condition: C
     data:
     - refId: A
@@ -75,7 +75,7 @@ groups:
       group_interval: 10s
       repeat_interval: 4h
   - uid: t072-p95-event
-    title: t072-p95-event
+    title: 'Độ trễ p95 cao – Event'
     condition: C
     data:
     - refId: A
@@ -130,7 +130,7 @@ groups:
       group_interval: 10s
       repeat_interval: 4h
   - uid: t072-p95-payment
-    title: t072-p95-payment
+    title: 'Độ trễ p95 cao – Payment'
     condition: C
     data:
     - refId: A
@@ -185,7 +185,7 @@ groups:
       group_interval: 10s
       repeat_interval: 4h
   - uid: t072-p95-ticket
-    title: t072-p95-ticket
+    title: 'Độ trễ p95 cao – Ticket'
     condition: C
     data:
     - refId: A
@@ -240,7 +240,7 @@ groups:
       group_interval: 10s
       repeat_interval: 4h
   - uid: t072-loi-booking
-    title: t072-loi-booking
+    title: 'Tỷ lệ lỗi 5xx cao – Booking'
     condition: C
     data:
     - refId: A
@@ -295,7 +295,7 @@ groups:
       group_interval: 10s
       repeat_interval: 4h
   - uid: t072-loi-event
-    title: t072-loi-event
+    title: 'Tỷ lệ lỗi 5xx cao – Event'
     condition: C
     data:
     - refId: A
@@ -350,7 +350,7 @@ groups:
       group_interval: 10s
       repeat_interval: 4h
   - uid: t072-loi-payment
-    title: t072-loi-payment
+    title: 'Tỷ lệ lỗi 5xx cao – Payment'
     condition: C
     data:
     - refId: A
@@ -405,7 +405,7 @@ groups:
       group_interval: 10s
       repeat_interval: 4h
   - uid: t072-loi-ticket
-    title: t072-loi-ticket
+    title: 'Tỷ lệ lỗi 5xx cao – Ticket'
     condition: C
     data:
     - refId: A
@@ -460,7 +460,7 @@ groups:
       group_interval: 10s
       repeat_interval: 4h
   - uid: t072-live
-    title: t072-live
+    title: 'Liveness lỗi'
     condition: C
     data:
     - refId: A
@@ -513,7 +513,7 @@ groups:
       group_interval: 10s
       repeat_interval: 4h
   - uid: t072-mat-do
-    title: t072-mat-do
+    title: 'Mất quan sát – thiếu lần dò liveness'
     condition: C
     data:
     - refId: A
@@ -566,7 +566,7 @@ groups:
       group_interval: 10s
       repeat_interval: 4h
   - uid: t072-mat-gw
-    title: t072-mat-gw
+    title: 'Mất quan sát – gateway không có mẫu mới'
     condition: C
     data:
     - refId: A

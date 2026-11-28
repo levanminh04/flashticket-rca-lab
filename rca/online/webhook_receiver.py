@@ -62,7 +62,7 @@ def seq_bat_dau(spool):
 
 def tao_handler(duong_dan, spool, token):
     class H(BaseHTTPRequestHandler):
-        server_version = 't073-webhook/1'
+        server_version = 'rca-webhook/1'
 
         def _tra(self, code, obj):
             body = json.dumps(obj).encode()

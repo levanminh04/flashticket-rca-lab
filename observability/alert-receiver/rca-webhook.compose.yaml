@@ -1,0 +1,53 @@
+# Bộ nhận webhook chế độ (b) của RCA trực tuyến (T-073 W5; HOP-DONG T-070 I12; Minh duyệt cách nối (b) 20/11).
+# Grafana gọi theo tên trên mạng của project quan sát: http://rca-webhook:8080/canh-bao
+# Bộ nhận nhẹ chạy liên tục nằm ở file riêng bo-nhan-nhe.compose.yaml, cùng project rca-canh-bao (T-077: tách để
+# file env chung không phải mang biến spool giữ chỗ). Hai file cùng project nên Compose có thể báo "orphan
+# containers" cho service của file kia: bình thường, KHÔNG dùng --remove-orphans.
+# Vì sao project riêng, không thêm service vào compose.yaml chính: `up`/`down` project này không tạo lại, không khởi
+# động lại service nào của flash-ticket-obs-pinned (Prometheus, Grafana, Collector...).
+# Không mở cổng ra host: chỉ container trên mạng flash-ticket-obs-pinned_default gọi được (không đổi tường lửa).
+#
+# Biến đặt trong file env CỦA LƯỢT và dùng cùng file cho mọi lệnh (up, ps, stop), vì Compose nội suy cả file và dừng
+# khi thiếu biến bắt buộc. Chạy từ /opt/flashticket-rca/observability/alert-receiver, chỉ ở khung có Grafana (I7):
+#   E=/srv/flashticket-rca/runs/<lượt>/receiver.env     # RCA_WEBHOOK_IMAGE, RCA_SPOOL_DIR
+#   docker compose -p rca-canh-bao --env-file $E -f rca-webhook.compose.yaml up -d
+#   dừng: docker compose -p rca-canh-bao --env-file $E -f rca-webhook.compose.yaml stop   (spool giữ trên host)
+# Thư mục spool phải có sẵn, do ubuntu tạo (create_host_path: false → thiếu thì `up` báo lỗi, không tạo bằng root).
+# Thứ tự khi dừng cả kho quan sát: dừng project này TRƯỚC, nếu không Docker không xóa được mạng chung.
+name: rca-canh-bao
+services:
+  rca-webhook:
+    # Image Python chính thức, ghim digest lúc triển khai; bắt buộc đặt, không có mặc định.
+    image: ${RCA_WEBHOOK_IMAGE:?đặt RCA_WEBHOOK_IMAGE=python@sha256:<digest> (xem results/T-073/trien-khai-bo-nhan.md)}
+    user: ${RCA_UID:-1001}:${RCA_GID:-1001}  # ubuntu: chủ /srv/flashticket-rca/runs (700)
+    environment:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+    read_only: true
+    mem_limit: 64m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    container_name: flash-ticket-rca-webhook
+    command: [python, -B, /app/webhook_receiver.py, --nghe, 0.0.0.0:8080, --duong-dan, /canh-bao, --spool, /spool]
+    volumes:
+    - {type: bind, source: ../../rca/online, target: /app, read_only: true, bind: {create_host_path: false}}
+    - type: bind
+      source: ${RCA_SPOOL_DIR:?đặt RCA_SPOOL_DIR=/srv/flashticket-rca/runs/<lượt>/spool}
+      target: /spool
+      bind: {create_host_path: false}
+    networks:
+      obs:
+        aliases: [rca-webhook]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/canh-bao/song', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+networks:
+  obs:
+    external: true
+    name: flash-ticket-obs-pinned_default
