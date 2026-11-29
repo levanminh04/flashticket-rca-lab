@@ -8,6 +8,13 @@ services:
       - ${RCA_APP_ENV_DIR:?RCA_APP_ENV_DIR}/booking-service.env
     environment:
       SERVICE_VERSION: ${SERVICE_VERSION:?SERVICE_VERSION}
+      # Main befe155 (PR #62/#63): Booking có hai pool DB (ghi/đọc), cổng 5432 ghi cứng, sslmode=require, pool đọc
+      # targetServerType=secondary. Exp-app chỉ có một Postgres, ssl=off, không có bản sao, nên lab phủ jdbc-url (tham số sslmode, targetServerType nằm trong URL như file nhóm)
+      # của cả hai pool (cách A, Minh duyệt 29/11; mở rộng khi rebase lên befe155). Logic định tuyến giữ nguyên; truy
+      # vấn đọc vào DB chính (lệch production). Pool đọc dùng host `localhost` để agent đặt pool_name khác pool ghi.
+      # Tên người dùng, mật khẩu, cỡ pool lấy từ PG_USER, PG_PASSWORD, PG_*_POOL_SIZE trong file env. Nối thẳng
+      # 127.0.0.1:5432 như BOOKING_DB_URL cũ.
+      SPRING_APPLICATION_JSON: '{"app":{"db":{"write":{"jdbc-url":"jdbc:postgresql://127.0.0.1:5432/booking_db?sslmode=disable&targetServerType=any"},"read":{"jdbc-url":"jdbc:postgresql://localhost:5432/booking_db?sslmode=disable&targetServerType=any"}}}}'
     mem_limit: 1g
     cpus: 1.0
     volumes:

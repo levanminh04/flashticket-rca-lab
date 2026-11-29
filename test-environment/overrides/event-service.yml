@@ -14,7 +14,9 @@ services:
       # của code giữ nguyên; truy vấn đọc đi vào DB chính (lệch production, ghi ở results/T-076). Tên người dùng,
       # mật khẩu, cỡ pool lấy từ PG_USER, PG_PASSWORD, PG_*_POOL_SIZE trong file env.
       # Event giữ đường qua rca-toxiproxy (127.0.0.1:15433) như EVENT_DB_URL cũ, để ca tiêm lỗi DB còn tác dụng.
-      SPRING_APPLICATION_JSON: '{"app":{"db":{"write":{"jdbc-url":"jdbc:postgresql://127.0.0.1:15433/event_db","data-source-properties":{"sslmode":"disable","targetServerType":"any"}},"read":{"jdbc-url":"jdbc:postgresql://127.0.0.1:15433/event_db","data-source-properties":{"sslmode":"disable","targetServerType":"any"}}}}}'
+      # Pool đọc dùng host `localhost` (cùng 127.0.0.1 trên exp-app) để agent đặt tên pool khác pool ghi:
+      # db_client_connections_* gắn pool_name theo host:cổng/DB, cùng URL thì hai pool trùng chuỗi metric (T-076, 29/11).
+      SPRING_APPLICATION_JSON: '{"app":{"db":{"write":{"jdbc-url":"jdbc:postgresql://127.0.0.1:15433/event_db","data-source-properties":{"sslmode":"disable","targetServerType":"any"}},"read":{"jdbc-url":"jdbc:postgresql://localhost:15433/event_db","data-source-properties":{"sslmode":"disable","targetServerType":"any"}}}}}'
     mem_limit: 1g
     volumes:
       - ${RCA_FAULT_DIR:?RCA_FAULT_DIR}/event-service/control:/run/fault-control:ro
