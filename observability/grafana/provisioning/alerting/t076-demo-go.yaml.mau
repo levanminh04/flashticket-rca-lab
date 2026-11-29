@@ -1,0 +1,7 @@
+# T-076: hoàn tác t076-demo.yaml. Grafana KHÔNG nạp file đuôi .mau.
+# Kích hoạt: đổi tên thành t076-demo-go.yaml và xóa t076-demo.yaml trong cùng commit, rồi restart Grafana.
+# Chỉ gỡ integration `t076-webhook-demo`; integration `t072-webhook` của contact point `t072-bo-nhan-nhe` giữ nguyên.
+apiVersion: 1
+deleteContactPoints:
+- orgId: 1
+  uid: t076-webhook-demo
