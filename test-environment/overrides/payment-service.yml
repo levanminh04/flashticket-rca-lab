@@ -8,6 +8,13 @@ services:
       - ${RCA_APP_ENV_DIR:?RCA_APP_ENV_DIR}/payment-service.env
     environment:
       SERVICE_VERSION: ${SERVICE_VERSION:?SERVICE_VERSION}
+      # PR #60/#61 (main 88c6893): Payment, Event có hai pool DB (ghi/đọc), ghi cứng cổng 5432, sslmode=require,
+      # pool đọc targetServerType=secondary. Exp-app chỉ có một Postgres, ssl=off, không có bản sao (kiểm 29/11),
+      # nên lab phủ jdbc-url và hai thuộc tính kết nối cho cả hai pool (Minh duyệt cách A 29/11). Logic định tuyến
+      # của code giữ nguyên; truy vấn đọc đi vào DB chính (lệch production, ghi ở results/T-076). Tên người dùng,
+      # mật khẩu, cỡ pool lấy từ PG_USER, PG_PASSWORD, PG_*_POOL_SIZE trong file env.
+      # Payment nối thẳng 127.0.0.1:5432 như PAYMENT_DB_URL cũ.
+      SPRING_APPLICATION_JSON: '{"app":{"db":{"write":{"jdbc-url":"jdbc:postgresql://127.0.0.1:5432/payment_db","data-source-properties":{"sslmode":"disable","targetServerType":"any"}},"read":{"jdbc-url":"jdbc:postgresql://127.0.0.1:5432/payment_db","data-source-properties":{"sslmode":"disable","targetServerType":"any"}}}}}'
     mem_limit: 1g
     logging:
       options:
