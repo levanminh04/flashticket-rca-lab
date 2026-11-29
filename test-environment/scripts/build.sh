@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Build và kiểm 7 service Spring của FlashTicket từ một revision ghim, trên exp-app (ARM).
-# Dùng: nohup bash build.sh <revision-đầy-đủ> <nhãn> [verify|build|all] > /dev/null 2>&1 &
+# Dùng (bằng ubuntu, không dùng sudo):
+#   nohup bash build.sh <revision-đầy-đủ> <nhãn> [verify|build|all] >> /opt/flashticket/build/build-<nhãn>.out 2>&1 &
+# Ghi lỗi khởi động vào build-<nhãn>.out: nếu /opt/flashticket/build không ghi được, shell báo ngay lúc gõ lệnh.
 #   verify: mvnw verify cho 7 service; Booking, Event chạy thêm verify -P rca-test.
 #   build : package -DskipTests (Booking, Event với -P rca-test), docker build, ghi manifest.
 # Đầu ra: worktree /opt/flashticket/build/<sha8>/ (dùng chung theo revision); log theo từng lần chạy
@@ -17,9 +19,10 @@ T=/opt/flashticket/build/${REV:0:8}
 L=/opt/flashticket/build/${REV:0:8}-$LABEL-$(date -u +%Y%m%dT%H%M%SZ)-logs
 SVCS="discovery-server api-gateway user-service event-service ticket-service booking-service payment-service"
 FAULT="booking-service event-service"
-mkdir -p "$L"
+mkdir -p "$L" || { echo "không tạo được $L: /opt/flashticket/build phải thuộc ubuntu (test-environment/README.md)" >&2; exit 1; }
 git -C $SRC fetch -q origin "$REV" || git -C $SRC fetch -q origin
-[ -d "$T" ] || git -C $SRC worktree add --detach "$T" "$REV"
+git -C $SRC cat-file -e "$REV^{commit}" || { echo "không có commit $REV trong $SRC" >&2; exit 1; }
+[ -d "$T" ] || git -C $SRC worktree add --detach "$T" "$REV" || { echo "không tạo được worktree $T" >&2; exit 1; }
 [ "$(git -C "$T" rev-parse HEAD)" = "$REV" ] || { echo "worktree không ở $REV"; exit 1; }
 [ -z "$(git -C "$T" status --porcelain)" ] || { echo "worktree bẩn"; exit 1; }
 dir() { case $1 in discovery-server|api-gateway) echo infrastructure/$1;; *) echo services/$1;; esac; }
