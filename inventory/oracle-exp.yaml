@@ -23,7 +23,7 @@ hosts:
     name: load-generator
     cloud: aws
     arch: amd64
-    public_ip: 3.24.8.49
+    public_ip: 127.0.0.1
     user: ubuntu
     runs: [k6]
 firewall:

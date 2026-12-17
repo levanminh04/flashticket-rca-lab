@@ -1,0 +1,16 @@
+# T-076 bước 10 (diễn tập demo): gửi cảnh báo của 11 luật (rules.yaml) tới bộ nhận RCA chế độ (b), SONG SONG với
+# bộ nhận nhẹ. Cách làm như E5 (T-073, commit 81a9273): thêm một integration webhook thứ hai vào CHÍNH contact point
+# `t072-bo-nhan-nhe` (cùng `name`, `uid` riêng). Không sửa luật nào, không sửa rules.yaml.
+# Bộ nhận: service `rca-webhook` (observability/alert-receiver/rca-webhook.compose.yaml), đường `/canh-bao`.
+# Hoàn tác (commit HOAN-TAC): xóa file này, đổi t076-demo-go.yaml.mau → t076-demo-go.yaml, restart Grafana.
+apiVersion: 1
+contactPoints:
+- orgId: 1
+  name: t072-bo-nhan-nhe
+  receivers:
+  - uid: t076-webhook-demo
+    type: webhook
+    disableResolveMessage: false
+    settings:
+      url: http://rca-webhook:8080/canh-bao
+      httpMethod: POST
