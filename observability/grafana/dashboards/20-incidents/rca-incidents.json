@@ -374,7 +374,7 @@
    },
    "options": {
     "mode": "markdown",
-    "content": "Bản **${ban}**, ca **${ca}**. Đổi bản giữ cùng ca; chọn ca bằng bảng bên dưới để đặt đúng khung giờ. Hạng/cờ lấy nguyên từ đầu ra phương pháp; nhóm nút là tie_group + 1, không chấm lại. Điểm e chỉ ở chi tiết thao tác. Cửa sổ **[t−300,t+300)**. Trang này dùng chỉ mục bản 3; V082 là bản đề xuất cuối, V071 là bản thay thế có đầu ra cạnh. Ca lỗi chạy chỉ hiển thị lỗi và nguồn lỗi, không có hạng. Trạng thái truy vấn là snapshot tại giờ ghi, có thể khác dữ liệu sống sau đó. LLM chưa triển khai.\n\n[Mở trang phát lại (sau khi chấm xong)](/d/t065-l8b-phat-lai?var-ban=${ban:percentencode}&var-ca=${ca}&var-dv=${dv}&var-op=${op}&from=${__from:date:iso}&to=${__to:date:iso})"
+    "content": "Bản **${ban}**, ca **${ca}**. Đổi bản giữ cùng ca; chọn ca bằng bảng bên dưới để đặt đúng khung giờ. Hạng/cờ lấy nguyên từ đầu ra phương pháp; nhóm nút là tie_group + 1, không chấm lại. Điểm e chỉ ở chi tiết thao tác. Cửa sổ **[t−300,t+300)**. Trang này dùng chỉ mục bản 3; V082 là bản trước phương pháp mới (hai bên đặt cạnh nhau ở dưới), V071 là bản thay thế có đầu ra cạnh. Ca lỗi chạy chỉ hiển thị lỗi và nguồn lỗi, không có hạng. Trạng thái truy vấn là snapshot tại giờ ghi, có thể khác dữ liệu sống sau đó. LLM chưa triển khai.\n\n[Mở trang phát lại (sau khi chấm xong)](/d/t065-l8b-phat-lai?var-ban=${ban:percentencode}&var-ca=${ca}&var-dv=${dv}&var-op=${op}&from=${__from:date:iso}&to=${__to:date:iso})"
    }
   },
   {
@@ -487,7 +487,7 @@
     "x": 0,
     "y": 13,
     "w": 24,
-    "h": 3
+    "h": 4
    },
    "options": {
     "mode": "markdown",
@@ -500,9 +500,9 @@
    "title": "Kết luận nguyên nhân gốc — ca ${ca}",
    "gridPos": {
     "x": 0,
-    "y": 16,
-    "w": 14,
-    "h": 8
+    "y": 17,
+    "w": 13,
+    "h": 9
    },
    "datasource": {
     "type": "yesoreyeram-infinity-datasource",
@@ -552,7 +552,26 @@
        "type": "auto",
        "wrapText": true
       }
-     }
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Đa số yêu cầu chậm là do chờ ở đây; bỏ phần chờ thì phần còn lại bình thường, hoặc pool kết nối xác nhận": {
+         "text": "Chậm do chờ ở đây; phần còn lại bình thường hoặc pool xác nhận",
+         "index": 0
+        },
+        "Bên gọi thấy chậm nhưng bên được gọi xử lý bình thường": {
+         "text": "Bên gọi thấy chậm, bên được gọi vẫn xử lý bình thường",
+         "index": 1
+        },
+        "Lệnh tới bên này chậm và bên gọi chậm vì chờ nó": {
+         "text": "Lệnh tới đây chậm, bên gọi phải chờ",
+         "index": 2
+        }
+       }
+      }
+     ]
     },
     "overrides": [
      {
@@ -563,7 +582,7 @@
       "properties": [
        {
         "id": "custom.width",
-        "value": 160
+        "value": 140
        }
       ]
      },
@@ -575,7 +594,7 @@
       "properties": [
        {
         "id": "custom.width",
-        "value": 260
+        "value": 230
        }
       ]
      }
@@ -611,10 +630,10 @@
    "type": "table",
    "title": "Phương pháp mới — mốc thời gian đã dùng",
    "gridPos": {
-    "x": 14,
-    "y": 16,
-    "w": 10,
-    "h": 8
+    "x": 13,
+    "y": 17,
+    "w": 11,
+    "h": 9
    },
    "datasource": {
     "type": "yesoreyeram-infinity-datasource",
@@ -659,7 +678,26 @@
        "type": "auto",
        "wrapText": true
       }
-     }
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Đa số yêu cầu chậm là do chờ ở đây; bỏ phần chờ thì phần còn lại bình thường, hoặc pool kết nối xác nhận": {
+         "text": "Chậm do chờ ở đây; phần còn lại bình thường hoặc pool xác nhận",
+         "index": 0
+        },
+        "Bên gọi thấy chậm nhưng bên được gọi xử lý bình thường": {
+         "text": "Bên gọi thấy chậm, bên được gọi vẫn xử lý bình thường",
+         "index": 1
+        },
+        "Lệnh tới bên này chậm và bên gọi chậm vì chờ nó": {
+         "text": "Lệnh tới đây chậm, bên gọi phải chờ",
+         "index": 2
+        }
+       }
+      }
+     ]
     },
     "overrides": [
      {
@@ -670,7 +708,7 @@
       "properties": [
        {
         "id": "custom.width",
-        "value": 230
+        "value": 215
        }
       ]
      }
@@ -702,12 +740,12 @@
   {
    "id": 53,
    "type": "table",
-   "title": "Phương pháp mới — vì sao chọn vị trí này",
+   "title": "Phương pháp mới — vì sao chọn vị trí này (nền, sau: trung vị)",
    "gridPos": {
     "x": 0,
-    "y": 24,
+    "y": 26,
     "w": 24,
-    "h": 9
+    "h": 10
    },
    "datasource": {
     "type": "yesoreyeram-infinity-datasource",
@@ -792,7 +830,26 @@
        "type": "auto",
        "wrapText": true
       }
-     }
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Đa số yêu cầu chậm là do chờ ở đây; bỏ phần chờ thì phần còn lại bình thường, hoặc pool kết nối xác nhận": {
+         "text": "Chậm do chờ ở đây; phần còn lại bình thường hoặc pool xác nhận",
+         "index": 0
+        },
+        "Bên gọi thấy chậm nhưng bên được gọi xử lý bình thường": {
+         "text": "Bên gọi thấy chậm, bên được gọi vẫn xử lý bình thường",
+         "index": 1
+        },
+        "Lệnh tới bên này chậm và bên gọi chậm vì chờ nó": {
+         "text": "Lệnh tới đây chậm, bên gọi phải chờ",
+         "index": 2
+        }
+       }
+      }
+     ]
     },
     "overrides": [
      {
@@ -803,7 +860,7 @@
       "properties": [
        {
         "id": "custom.width",
-        "value": 60
+        "value": 55
        }
       ]
      },
@@ -815,31 +872,43 @@
       "properties": [
        {
         "id": "custom.width",
-        "value": 210
+        "value": 195
        }
       ]
      },
      {
       "matcher": {
        "id": "byName",
-       "options": "Trung vị nền"
+       "options": "Dấu hiệu"
       },
       "properties": [
        {
         "id": "custom.width",
-        "value": 100
+        "value": 140
        }
       ]
      },
      {
       "matcher": {
        "id": "byName",
-       "options": "Trung vị sau"
+       "options": "Nền"
       },
       "properties": [
        {
         "id": "custom.width",
-        "value": 100
+        "value": 85
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Sau"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 85
        }
       ]
      },
@@ -851,19 +920,19 @@
       "properties": [
        {
         "id": "custom.width",
-        "value": 90
+        "value": 85
        }
       ]
      },
      {
       "matcher": {
        "id": "byName",
-       "options": "Tỷ lệ vượt ngưỡng"
+       "options": "Vượt ngưỡng"
       },
       "properties": [
        {
         "id": "custom.width",
-        "value": 130
+        "value": 110
        }
       ]
      },
@@ -875,7 +944,7 @@
       "properties": [
        {
         "id": "custom.width",
-        "value": 80
+        "value": 65
        }
       ]
      }
@@ -902,11 +971,11 @@
        "vi_tri": "Vị trí",
        "dau_hieu": "Dấu hiệu",
        "chi_tiet": "Thao tác",
-       "truoc": "Trung vị nền",
-       "sau": "Trung vị sau",
+       "truoc": "Nền",
+       "sau": "Sau",
        "nguong": "Ngưỡng",
-       "vuot": "Tỷ lệ vượt ngưỡng",
-       "vi_sao": "Vì sao tính cho vị trí này",
+       "vuot": "Vượt ngưỡng",
+       "vi_sao": "Vì sao",
        "diem": "Điểm"
       }
      }
@@ -923,12 +992,12 @@
   {
    "id": 54,
    "type": "table",
-   "title": "Phương pháp mới — nơi chỉ bị kéo chậm theo (đã loại khỏi nguyên nhân)",
+   "title": "Phương pháp mới — nơi chỉ bị kéo chậm theo, không tính là nguyên nhân (nền, sau: trung vị)",
    "gridPos": {
     "x": 0,
-    "y": 33,
+    "y": 36,
     "w": 24,
-    "h": 8
+    "h": 9
    },
    "datasource": {
     "type": "yesoreyeram-infinity-datasource",
@@ -1003,42 +1072,85 @@
        "type": "auto",
        "wrapText": true
       }
-     }
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "Đa số yêu cầu chậm là do chờ ở đây; bỏ phần chờ thì phần còn lại bình thường, hoặc pool kết nối xác nhận": {
+         "text": "Chậm do chờ ở đây; phần còn lại bình thường hoặc pool xác nhận",
+         "index": 0
+        },
+        "Bên gọi thấy chậm nhưng bên được gọi xử lý bình thường": {
+         "text": "Bên gọi thấy chậm, bên được gọi vẫn xử lý bình thường",
+         "index": 1
+        },
+        "Lệnh tới bên này chậm và bên gọi chậm vì chờ nó": {
+         "text": "Lệnh tới đây chậm, bên gọi phải chờ",
+         "index": 2
+        }
+       }
+      }
+     ]
     },
     "overrides": [
      {
       "matcher": {
        "id": "byName",
-       "options": "Trung vị nền"
+       "options": "Nơi thấy chậm"
       },
       "properties": [
        {
         "id": "custom.width",
-        "value": 100
+        "value": 160
        }
       ]
      },
      {
       "matcher": {
        "id": "byName",
-       "options": "Trung vị sau"
+       "options": "Nền"
       },
       "properties": [
        {
         "id": "custom.width",
-        "value": 100
+        "value": 85
        }
       ]
      },
      {
       "matcher": {
        "id": "byName",
-       "options": "Tỷ lệ vượt ngưỡng"
+       "options": "Sau"
       },
       "properties": [
        {
         "id": "custom.width",
-        "value": 130
+        "value": 85
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Vượt ngưỡng"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 110
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Chậm vì chờ"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 170
        }
       ]
      },
@@ -1050,7 +1162,7 @@
       "properties": [
        {
         "id": "custom.width",
-        "value": 80
+        "value": 65
        }
       ]
      }
@@ -1074,9 +1186,9 @@
        "noi": "Nơi thấy chậm",
        "dau_hieu": "Dấu hiệu",
        "chi_tiet": "Thao tác",
-       "truoc": "Trung vị nền",
-       "sau": "Trung vị sau",
-       "vuot": "Tỷ lệ vượt ngưỡng",
+       "truoc": "Nền",
+       "sau": "Sau",
+       "vuot": "Vượt ngưỡng",
        "do": "Chậm vì chờ",
        "diem": "Điểm"
       }
@@ -1097,7 +1209,7 @@
    "title": "Bản, hash, trạng thái và cửa sổ",
    "gridPos": {
     "x": 0,
-    "y": 41,
+    "y": 45,
     "w": 24,
     "h": 22
    },
@@ -1195,7 +1307,7 @@
    "title": "Thực thể theo entity_ranking — giữ thứ tự nguồn",
    "gridPos": {
     "x": 0,
-    "y": 63,
+    "y": 67,
     "w": 24,
     "h": 10
    },
@@ -1304,7 +1416,7 @@
    "title": "Chú giải đồ thị dịch vụ",
    "gridPos": {
     "x": 0,
-    "y": 73,
+    "y": 77,
     "w": 24,
     "h": 5
    },
@@ -1320,7 +1432,7 @@
    "description": "Đồ thị dịch vụ (chỉ hiển thị). Nút: thành phần của ca, màu và “#hạng” theo xếp hạng của bản đang chọn (đỏ: tự sinh — nghi nguồn; cam: kế thừa — bị kéo theo; xám: bình thường). Cạnh là quan sát trace gốc trong cửa sổ ca, không phải đầu ra phương pháp. Nhãn cạnh: số ở cửa sổ nền / sự cố; dòng dưới: số span lỗi (status ERROR) nền/sự cố và p95 thời lượng (ms). Dịch vụ → dịch vụ: quan hệ span cha–con khác service (đếm span con). Dịch vụ → DB/cache: span DB phía client (không gọi là request); đích là DB theo `db.name`, gộp về instance khi `db.name` không là thực thể của ca (vd. MongoDB `user_db`). RabbitMQ: span PRODUCER dịch vụ → broker (exchange, routing key), span CONSUMER broker → dịch vụ (queue); ca không có span RabbitMQ ghi ở tiêu đề nút broker. Bảng dưới đồ thị liệt kê đủ số; bấm nút dịch vụ để mở lớp thao tác.",
    "gridPos": {
     "x": 0,
-    "y": 78,
+    "y": 82,
     "w": 24,
     "h": 22
    },
@@ -1546,7 +1658,7 @@
    "title": "Số liệu cạnh đồ thị dịch vụ — quan sát trace, không phải đầu ra phương pháp",
    "gridPos": {
     "x": 0,
-    "y": 100,
+    "y": 104,
     "w": 24,
     "h": 10
    },
@@ -1717,7 +1829,7 @@
    "title": "Ghi chú đồ thị — phần không vẽ, gộp, thiếu RabbitMQ",
    "gridPos": {
     "x": 0,
-    "y": 110,
+    "y": 114,
     "w": 24,
     "h": 5
    },
@@ -1798,7 +1910,7 @@
    "title": "Trạng thái đầu ra cạnh",
    "gridPos": {
     "x": 0,
-    "y": 115,
+    "y": 119,
     "w": 24,
     "h": 3
    },
@@ -1858,7 +1970,7 @@
    "title": "Cạnh xếp hạng M1-FT — nguyên thứ tự và hạng nguồn",
    "gridPos": {
     "x": 0,
-    "y": 118,
+    "y": 122,
     "w": 24,
     "h": 10
    },
@@ -1952,7 +2064,7 @@
    "title": "Vùng nghi ngờ từ phương pháp",
    "gridPos": {
     "x": 0,
-    "y": 128,
+    "y": 132,
     "w": 24,
     "h": 5
    },
@@ -2021,7 +2133,7 @@
    "title": "Toàn bộ cờ M1 của bản đang xem",
    "gridPos": {
     "x": 0,
-    "y": 133,
+    "y": 137,
     "w": 24,
     "h": 10
    },
@@ -2110,7 +2222,7 @@
    "title": "Bằng chứng có cờ — ${dv}",
    "gridPos": {
     "x": 0,
-    "y": 143,
+    "y": 147,
     "w": 24,
     "h": 9
    },
@@ -2207,7 +2319,7 @@
    "type": "table",
    "title": "Lớp thao tác của ${dv} — kết quả truy vấn snapshot",
    "gridPos": {
-    "y": 152,
+    "y": 156,
     "h": 4,
     "w": 24,
     "x": 0
@@ -2275,7 +2387,7 @@
    "type": "table",
    "title": "Thao tác — bấm tên để xem chi tiết và bằng chứng",
    "gridPos": {
-    "y": 156,
+    "y": 160,
     "h": 13,
     "w": 24,
     "x": 0
@@ -2424,7 +2536,7 @@
    "title": "Chú giải đồ thị thao tác",
    "gridPos": {
     "x": 0,
-    "y": 169,
+    "y": 173,
     "w": 24,
     "h": 3
    },
@@ -2438,7 +2550,7 @@
    "type": "nodeGraph",
    "title": "Đồ thị thao tác — ${dv} và đầu mút qua biên",
    "gridPos": {
-    "y": 172,
+    "y": 176,
     "h": 18,
     "w": 24,
     "x": 0
@@ -2615,7 +2727,7 @@
    "type": "table",
    "title": "Chi tiết thao tác ${op:text} — điểm e chỉ ở đây/menu nút",
    "gridPos": {
-    "y": 190,
+    "y": 194,
     "h": 14,
     "w": 24,
     "x": 0
@@ -2716,7 +2828,7 @@
    "type": "table",
    "title": "Bằng chứng thao tác — ${op:text}",
    "gridPos": {
-    "y": 204,
+    "y": 208,
     "h": 9,
     "w": 24,
     "x": 0
@@ -2830,7 +2942,7 @@
    "type": "table",
    "title": "Ví dụ span cha–con đã quan sát",
    "gridPos": {
-    "y": 213,
+    "y": 217,
     "h": 8,
     "w": 24,
     "x": 0
@@ -2914,7 +3026,7 @@
    "title": "Trạng thái từng truy vấn sống — snapshot API",
    "gridPos": {
     "x": 0,
-    "y": 223,
+    "y": 227,
     "w": 24,
     "h": 9
    },
@@ -3040,7 +3152,7 @@
    "title": "Metric dev — truy vấn nguyên văn đã lưu",
    "gridPos": {
     "x": 0,
-    "y": 232,
+    "y": 236,
     "w": 24,
     "h": 6
    },
@@ -3137,7 +3249,7 @@
     "h": 9,
     "w": 8,
     "x": 0,
-    "y": 240
+    "y": 244
    },
    "datasource": {
     "type": "prometheus",
@@ -3191,7 +3303,7 @@
     "h": 9,
     "w": 8,
     "x": 8,
-    "y": 240
+    "y": 244
    },
    "datasource": {
     "type": "prometheus",
@@ -3245,7 +3357,7 @@
     "h": 9,
     "w": 8,
     "x": 16,
-    "y": 240
+    "y": 244
    },
    "datasource": {
     "type": "prometheus",
@@ -3299,7 +3411,7 @@
     "h": 10,
     "w": 12,
     "x": 0,
-    "y": 249
+    "y": 253
    },
    "datasource": {
     "type": "tempo",
@@ -3337,7 +3449,7 @@
     "h": 10,
     "w": 12,
     "x": 12,
-    "y": 249
+    "y": 253
    },
    "description": "Panel đang hiển thị dữ liệu truy vấn sống cho service và cửa sổ đã chọn. Nếu panel rỗng, đối chiếu trạng thái, số dòng và giờ truy vấn ở bảng snapshot API.",
    "datasource": {

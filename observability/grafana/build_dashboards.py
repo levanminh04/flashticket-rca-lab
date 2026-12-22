@@ -72,6 +72,14 @@ NEW_NOTE = ('**Hai phương pháp chạy trên cùng một cảnh báo.** V082 (
             'Phương pháp mới chạy sau V082 khoảng 1–2 phút. Giờ trong các bảng này là giờ Việt Nam.')
 
 
+SHORT = {  # lời giải thích đầy đủ nằm trong file kết quả; bảng chỉ hiện câu ngắn cho vừa cột
+    'Đa số yêu cầu chậm là do chờ ở đây; bỏ phần chờ thì phần còn lại bình thường, hoặc pool kết nối xác nhận':
+        'Chậm do chờ ở đây; phần còn lại bình thường hoặc pool xác nhận',
+    'Bên gọi thấy chậm nhưng bên được gọi xử lý bình thường': 'Bên gọi thấy chậm, bên được gọi vẫn xử lý bình thường',
+    'Lệnh tới bên này chậm và bên gọi chậm vì chờ nó': 'Lệnh tới đây chậm, bên gọi phải chờ',
+}
+
+
 def new_method():
     """T-087: bốn bảng của phương pháp mới, đọc paired-d-001/<ca>.json do rca/online/paired_d_watcher.py ghi. Không đổi bảng V082."""
     url = 'http://localhost:3000/public/rca/paired-d-001/${ca}.json'  # bộ riêng, không nằm trong bộ của V082
@@ -81,31 +89,33 @@ def new_method():
                 for name, px in widths]
         return {'id': pid, 'type': 'table', 'title': title, 'gridPos': {'x': x, 'y': y, 'w': w, 'h': h}, 'datasource': INF,
                 'targets': [infinity('a', url, root, [(c, t) for c, _, t in cols])],
-                'fieldConfig': {'defaults': {'noValue': '—', 'custom': {'cellOptions': {'type': 'auto', 'wrapText': True}}},
+                'fieldConfig': {'defaults': {'noValue': '—', 'custom': {'cellOptions': {'type': 'auto', 'wrapText': True}},
+                                             'mappings': [{'type': 'value', 'options': {
+                                                 k: {'text': v, 'index': i} for i, (k, v) in enumerate(SHORT.items())}}]},
                                 'overrides': over},
                 'transformations': [{'id': 'organize', 'options': {'indexByName': {c: i for i, (c, _, _) in enumerate(cols)},
                                                                    'renameByName': {c: n for c, n, _ in cols}}}],
                 'options': {'showHeader': True, 'cellHeight': 'sm', 'footer': {'show': False}}}
     s, n = 'string', 'number'
     return [
-        {'id': 50, 'type': 'text', 'title': 'Đọc phần này', 'gridPos': {'x': 0, 'y': 13, 'w': 24, 'h': 3},
+        {'id': 50, 'type': 'text', 'title': 'Đọc phần này', 'gridPos': {'x': 0, 'y': 13, 'w': 24, 'h': 4},
          'options': {'mode': 'markdown', 'content': NEW_NOTE}},
         table(51, 'Kết luận nguyên nhân gốc — ca ${ca}', 'so_sanh',
               [('cach', 'Phương pháp', s), ('nguyen_nhan', 'Nguyên nhân (hạng 1)', s), ('ghi_chu', 'Cách chọn nền, hạng sau', s)],
-              0, 16, 14, 8, [('Phương pháp', 160), ('Nguyên nhân (hạng 1)', 260)]),
+              0, 17, 13, 9, [('Phương pháp', 140), ('Nguyên nhân (hạng 1)', 230)]),
         table(52, 'Phương pháp mới — mốc thời gian đã dùng', 'nen', [('muc', 'Mục', s), ('gia_tri', 'Giá trị', s)],
-              14, 16, 10, 8, [('Mục', 230)]),
-        table(53, 'Phương pháp mới — vì sao chọn vị trí này', 'bang_chung',
+              13, 17, 11, 9, [('Mục', 215)]),
+        table(53, 'Phương pháp mới — vì sao chọn vị trí này (nền, sau: trung vị)', 'bang_chung',
               [('hang', 'Hạng', n), ('vi_tri', 'Vị trí', s), ('dau_hieu', 'Dấu hiệu', s), ('chi_tiet', 'Thao tác', s),
-               ('truoc', 'Trung vị nền', s), ('sau', 'Trung vị sau', s), ('nguong', 'Ngưỡng', s),
-               ('vuot', 'Tỷ lệ vượt ngưỡng', s), ('vi_sao', 'Vì sao tính cho vị trí này', s), ('diem', 'Điểm', n)],
-              0, 24, 24, 9, [('Hạng', 60), ('Vị trí', 210), ('Trung vị nền', 100), ('Trung vị sau', 100), ('Ngưỡng', 90),
-                             ('Tỷ lệ vượt ngưỡng', 130), ('Điểm', 80)]),
-        table(54, 'Phương pháp mới — nơi chỉ bị kéo chậm theo (đã loại khỏi nguyên nhân)', 'lan_truyen',
+               ('truoc', 'Nền', s), ('sau', 'Sau', s), ('nguong', 'Ngưỡng', s),
+               ('vuot', 'Vượt ngưỡng', s), ('vi_sao', 'Vì sao', s), ('diem', 'Điểm', n)],
+              0, 26, 24, 10, [('Hạng', 55), ('Vị trí', 195), ('Dấu hiệu', 140), ('Nền', 85), ('Sau', 85), ('Ngưỡng', 85),
+                              ('Vượt ngưỡng', 110), ('Điểm', 65)]),
+        table(54, 'Phương pháp mới — nơi chỉ bị kéo chậm theo, không tính là nguyên nhân (nền, sau: trung vị)', 'lan_truyen',
               [('noi', 'Nơi thấy chậm', s), ('dau_hieu', 'Dấu hiệu', s), ('chi_tiet', 'Thao tác', s),
-               ('truoc', 'Trung vị nền', s), ('sau', 'Trung vị sau', s), ('vuot', 'Tỷ lệ vượt ngưỡng', s), ('do', 'Chậm vì chờ', s),
+               ('truoc', 'Nền', s), ('sau', 'Sau', s), ('vuot', 'Vượt ngưỡng', s), ('do', 'Chậm vì chờ', s),
                ('diem', 'Điểm', n)],
-              0, 33, 24, 8, [('Trung vị nền', 100), ('Trung vị sau', 100), ('Tỷ lệ vượt ngưỡng', 130), ('Điểm', 80)]),
+              0, 36, 24, 9, [('Nơi thấy chậm', 160), ('Nền', 85), ('Sau', 85), ('Vượt ngưỡng', 110), ('Chậm vì chờ', 170), ('Điểm', 65)]),
     ]
 
 
@@ -170,9 +180,13 @@ def incidents(base):
                                                                               'chi_tiet': 'Chi tiết'}}}],
          'options': {'showHeader': True, 'cellHeight': 'sm', 'footer': {'show': False}}},
     ]
-    for p in walk(d['panels']):  # T-087: chèn phần phương pháp mới ngay dưới danh sách ca, đẩy phần cũ xuống 28 hàng
+    for p in walk(d['panels']):  # T-087: chèn phần phương pháp mới ngay dưới danh sách ca, đẩy phần cũ xuống 32 hàng
         if p['gridPos']['y'] >= 13:
-            p['gridPos']['y'] += 28
+            p['gridPos']['y'] += 32
+        if p['id'] == 1:
+            cu = 'V082 là bản đề xuất cuối'
+            assert p['options']['content'].count(cu) == 1
+            p['options']['content'] = p['options']['content'].replace(cu, 'V082 là bản trước phương pháp mới (hai bên đặt cạnh nhau ở dưới)')
     d['panels'] += new_method()
     d['panels'].sort(key=lambda p: (p['gridPos']['y'], p['gridPos']['x']))
     return d
@@ -191,7 +205,7 @@ def start(base_uid):
     text = ('## Bắt đầu tại đây\n\n'
             '- **[Hệ thống FlashTicket](/d/flashticket-he-thong)** — lưu lượng, độ trễ p90, lỗi 5xx theo service; '
             'bộ nhớ JVM; bản đồ dịch vụ trực tiếp; log ứng dụng. Mặc định 1 giờ gần nhất.\n'
-            '- **[RCA — sự cố](/d/t065-l8b-rca)** — chọn bản (V082 đề xuất cuối, V071 thay thế có xếp hạng cạnh, '
+            '- **[RCA — sự cố](/d/t065-l8b-rca)** — đầu trang là kết luận của phương pháp mới cạnh V082; chọn bản (V082, V071 thay thế có xếp hạng cạnh, '
             'P7 khóa) → ca → đồ thị dịch vụ → service → thao tác → bằng chứng. Mở ca từ bảng dưới đây để có '
             'đúng cửa sổ thời gian.\n'
             '- **[RCA — phát lại có đáp án](/d/t065-l8b-phat-lai)** — lớp đáp án tách riêng; trang sự cố và '
