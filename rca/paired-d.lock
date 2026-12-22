@@ -1,0 +1,31 @@
+{
+ "ghi_chu": "Gói phương pháp mới (T-085 paired + nền chia tại t₀ của T-087). Mã nằm ở repo RCA results/T-087/demo/goi; repo này chỉ giữ hash. Minh duyệt đưa vào demo 22/12/2026. Lõi V082 dùng bản chụp ghi ở method.lock.",
+ "ban_chup_tren_may": "/srv/flashticket-rca/rca/method/paired-d-3",
+ "ket_qua": "/srv/flashticket-rca/rca/results/paired-d-001",
+ "tep": {
+  "cau-hinh/m1-p7-config.json": "eb7dddd705d50b7b184ad222950d18aec0b91b6b4d7607ba2ee61b8a1fdb4c68",
+  "cau-hinh/V082-V066+H8a.json": "01a64b60d84a55626154328430f6986e502c1755f4b8fe6f112749cabd739625",
+  "cham.py": "24f9e166d9df9b71f2cf8596800e1e8f477191306d9c86f252097442353977ea",
+  "chay_mot.py": "401b356bcb6b7521a0cf1fc655163337d045e35c8bde16b054de0b4eec60a7b3",
+  "e4_adapter.py": "0cf525f30323ecca1b95146085541c1631cd16dfb587b8c4d88aa6559cd80248",
+  "e5_candidates.py": "3f6795d1b0ce8dec4d007ace9505e4f01f68b384ce2ae429b08b2b11249a3fd0",
+  "evaluate.py": "c246caa3ad6c4ada1d0e16feb6aeb7da8522151ffa5efbab717e395d7a452d4a",
+  "extract.py": "633c88c997d335275b88e35d9dd641482240b5d0080a67e31b590f80d6d239d5",
+  "graph.py": "29ab72cbc7afa1c6cfef4c086735e1684c5c2495155d7ea490ae36a7cba76c61",
+  "inputs.py": "3bb074cb8a0960ecd021616d1129084087c07fb4997b0d153644c448e85a1ece",
+  "inventory.py": "dd004fc47d88230026b7357be3977ad2bc44bd96747ebf0e09e5ae826c3fc286",
+  "metrics.py": "03e0f79777c89b3a49c4e74d1502ebc241b55e6f91ebf6b4375eead7be7e924c",
+  "moc.py": "83ba05e5a0f2dea0f09564f266edef783da49f47f70c5913dcd7d96c4596de30",
+  "neighborhood.py": "7c2e887cc024dd066a114261ed70358ec7c7854f1c9cb80495191204c0385b74",
+  "nhanh.py": "6cac9276af28979c4999416c82a14b5f11dd8954ea8746cbb65a967d68f710f2",
+  "paired.py": "38f70424cb151ab1400ff5ea059d6c968c9e008c33aac08bb00b0bd610d3264e",
+  "ranking.py": "1a4ede28c6ed2181aef3624236fb4f46ef2ae397df33c780ba0eb470828bf1ed",
+  "replay.py": "acd265cce3b811b9f90ac027489c9f68a391989e2f8a8c15ea4df063e9d1b159",
+  "residual.py": "cc7b638b1e6dcb9a9d4433d46e0af56ec8e4a25460d703754783534bd17d895a",
+  "signals.py": "f8a5ea44a40804682ba0386dc7b149c07b89503ba4049af40e9e43a1d9d49b2f",
+  "temporal.py": "e38ac5b57cea388e78d9a339163a1d5703be5aadfa7317459fb84b500f4d671f",
+  "tham-so.json": "84278ec5ffe0163fc03e43ee74e2815c1fc2e0c01a62804b3d5d37666cb2cadb",
+  "verify_propagation.py": "14ef3fe2912559279bcf23bccb12cc63be0a5dcc9657231a54fe2b22d13495c5",
+  "window.py": "7dec31b4762ad121c7baea17c74a8a3c483be3a6f5445296942642fab0ee95a3"
+ }
+}

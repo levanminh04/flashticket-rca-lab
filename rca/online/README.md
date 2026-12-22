@@ -11,6 +11,7 @@ Thiết kế, lý do và giới hạn: repo RCA `results/T-073/thiet-ke.md`. Ch�
 | `stage_b.py` | root | gói `[t̂−600, t̂+600)` như `rca/lib/stage_m1.py`, chốt file chống quay vòng |
 | `check_core_input.py` | root | dữ liệu lõi thực nhận (t, N/A, số span/log/metric, nguồn không phủ) |
 | `g1_b.py` | root | G1 (hàm của `sau_v082.py`) + khối `che_do_b` → `rca/results/online-*` (cấm ghi bộ `dev`) |
+| `paired_d_watcher.py` | root | tiến trình riêng: sự cố nào xong V082 thì chạy phương pháp mới ([`paired-d.lock`](../paired-d.lock)) → `rca/results/paired-d-001/<ca>.json`; lỗi của nó không ảnh hưởng V082 |
 | `check_old_case.py` | root | phép kiểm trên ca cũ: so hash gói, đầu vào, đầu ra, G1 |
 
 Không file nào đọc sổ tiêm, tên ô hay đáp án.
@@ -31,6 +32,15 @@ Không file nào đọc sổ tiêm, tên ô hay đáp án.
     RCA_ONLINE_OUT=/srv/flashticket-rca/runs/<ngày>-online python3 -B /opt/flashticket-rca/rca/online/orchestrator.py chay \
         --ra /srv/flashticket-rca/rca/results/online-<lượt> [--khoi-tao chep:/srv/flashticket-rca/rca/results/dev]
     # dừng: touch /srv/flashticket-rca/runs/<ngày>-online/STOP  (không bắt đầu bước mới)
+
+Phương pháp mới (T-087), chạy song song với bộ điều phối, `<lượt>` là thư mục mới dưới `runs/`:
+
+    L=/srv/flashticket-rca/runs/<lượt>; mkdir $L
+    sudo -n env OPENBLAS_NUM_THREADS=1 PYTHONUTF8=1 setsid -f nohup /srv/flashticket-rca/rca/venv/bin/python -B -u \
+      /opt/flashticket-rca/rca/online/paired_d_watcher.py <RCA_ONLINE_OUT> /srv/flashticket-rca/rca/results/paired-d-001 $L/tam <t nhỏ nhất> \
+      > $L/watcher.log 2>&1 < /dev/null
+    # dừng: sudo touch /srv/flashticket-rca/rca/results/paired-d-001/DUNG   (xong ca đang chạy thì thoát; xóa DUNG trước khi chạy lại)
+    # chạy lại một ca: xóa <ca>.json của ca đó
 
 Kiểm trên ca cũ (dev):
 

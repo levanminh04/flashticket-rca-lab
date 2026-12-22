@@ -2,7 +2,7 @@
  "uid": "t065-l8b-rca",
  "id": null,
  "version": 1,
- "title": "RCA — sự cố (V082, V071, P7)",
+ "title": "RCA — sự cố (phương pháp mới, V082, V071, P7)",
  "tags": [
   "RCA",
   "T-068",
@@ -480,12 +480,624 @@
    }
   },
   {
+   "id": 50,
+   "type": "text",
+   "title": "Đọc phần này",
+   "gridPos": {
+    "x": 0,
+    "y": 13,
+    "w": 24,
+    "h": 3
+   },
+   "options": {
+    "mode": "markdown",
+    "content": "**Hai phương pháp chạy trên cùng một cảnh báo.** V082 (bản trước) lấy nền sát cảnh báo và chỉ nêu tên thành phần. **Phương pháp mới** ước lượng lúc lỗi bắt đầu (t₀), lấy 5 phút trước t₀ làm nền, tách từng yêu cầu thành “chờ bên khác” và “tự xử lý”, nên chỉ ra được cả **cạnh** (A → B: chậm khi A chờ B). Phương pháp mới chạy sau V082 khoảng 1–2 phút. Giờ trong các bảng này là giờ Việt Nam."
+   }
+  },
+  {
+   "id": 51,
+   "type": "table",
+   "title": "Kết luận nguyên nhân gốc — ca ${ca}",
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 14,
+    "h": 8
+   },
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "infinity-rca"
+   },
+   "targets": [
+    {
+     "refId": "a",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "infinity-rca"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "http://localhost:3000/public/rca/paired-d-001/${ca}.json",
+     "url_options": {
+      "method": "GET",
+      "data": ""
+     },
+     "root_selector": "so_sanh",
+     "columns": [
+      {
+       "selector": "cach",
+       "text": "cach",
+       "type": "string"
+      },
+      {
+       "selector": "nguyen_nhan",
+       "text": "nguyen_nhan",
+       "type": "string"
+      },
+      {
+       "selector": "ghi_chu",
+       "text": "ghi_chu",
+       "type": "string"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "—",
+     "custom": {
+      "cellOptions": {
+       "type": "auto",
+       "wrapText": true
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Phương pháp"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 160
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Nguyên nhân (hạng 1)"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 260
+       }
+      ]
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "cach": 0,
+       "nguyen_nhan": 1,
+       "ghi_chu": 2
+      },
+      "renameByName": {
+       "cach": "Phương pháp",
+       "nguyen_nhan": "Nguyên nhân (hạng 1)",
+       "ghi_chu": "Cách chọn nền, hạng sau"
+      }
+     }
+    }
+   ],
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    }
+   }
+  },
+  {
+   "id": 52,
+   "type": "table",
+   "title": "Phương pháp mới — mốc thời gian đã dùng",
+   "gridPos": {
+    "x": 14,
+    "y": 16,
+    "w": 10,
+    "h": 8
+   },
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "infinity-rca"
+   },
+   "targets": [
+    {
+     "refId": "a",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "infinity-rca"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "http://localhost:3000/public/rca/paired-d-001/${ca}.json",
+     "url_options": {
+      "method": "GET",
+      "data": ""
+     },
+     "root_selector": "nen",
+     "columns": [
+      {
+       "selector": "muc",
+       "text": "muc",
+       "type": "string"
+      },
+      {
+       "selector": "gia_tri",
+       "text": "gia_tri",
+       "type": "string"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "—",
+     "custom": {
+      "cellOptions": {
+       "type": "auto",
+       "wrapText": true
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Mục"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 230
+       }
+      ]
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "muc": 0,
+       "gia_tri": 1
+      },
+      "renameByName": {
+       "muc": "Mục",
+       "gia_tri": "Giá trị"
+      }
+     }
+    }
+   ],
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    }
+   }
+  },
+  {
+   "id": 53,
+   "type": "table",
+   "title": "Phương pháp mới — vì sao chọn vị trí này",
+   "gridPos": {
+    "x": 0,
+    "y": 24,
+    "w": 24,
+    "h": 9
+   },
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "infinity-rca"
+   },
+   "targets": [
+    {
+     "refId": "a",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "infinity-rca"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "http://localhost:3000/public/rca/paired-d-001/${ca}.json",
+     "url_options": {
+      "method": "GET",
+      "data": ""
+     },
+     "root_selector": "bang_chung",
+     "columns": [
+      {
+       "selector": "hang",
+       "text": "hang",
+       "type": "number"
+      },
+      {
+       "selector": "vi_tri",
+       "text": "vi_tri",
+       "type": "string"
+      },
+      {
+       "selector": "dau_hieu",
+       "text": "dau_hieu",
+       "type": "string"
+      },
+      {
+       "selector": "chi_tiet",
+       "text": "chi_tiet",
+       "type": "string"
+      },
+      {
+       "selector": "truoc",
+       "text": "truoc",
+       "type": "string"
+      },
+      {
+       "selector": "sau",
+       "text": "sau",
+       "type": "string"
+      },
+      {
+       "selector": "nguong",
+       "text": "nguong",
+       "type": "string"
+      },
+      {
+       "selector": "vuot",
+       "text": "vuot",
+       "type": "string"
+      },
+      {
+       "selector": "vi_sao",
+       "text": "vi_sao",
+       "type": "string"
+      },
+      {
+       "selector": "diem",
+       "text": "diem",
+       "type": "number"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "—",
+     "custom": {
+      "cellOptions": {
+       "type": "auto",
+       "wrapText": true
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Hạng"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 60
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Vị trí"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 210
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Trung vị nền"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 100
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Trung vị sau"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 100
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Ngưỡng"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 90
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Tỷ lệ vượt ngưỡng"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 130
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Điểm"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 80
+       }
+      ]
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "hang": 0,
+       "vi_tri": 1,
+       "dau_hieu": 2,
+       "chi_tiet": 3,
+       "truoc": 4,
+       "sau": 5,
+       "nguong": 6,
+       "vuot": 7,
+       "vi_sao": 8,
+       "diem": 9
+      },
+      "renameByName": {
+       "hang": "Hạng",
+       "vi_tri": "Vị trí",
+       "dau_hieu": "Dấu hiệu",
+       "chi_tiet": "Thao tác",
+       "truoc": "Trung vị nền",
+       "sau": "Trung vị sau",
+       "nguong": "Ngưỡng",
+       "vuot": "Tỷ lệ vượt ngưỡng",
+       "vi_sao": "Vì sao tính cho vị trí này",
+       "diem": "Điểm"
+      }
+     }
+    }
+   ],
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    }
+   }
+  },
+  {
+   "id": 54,
+   "type": "table",
+   "title": "Phương pháp mới — nơi chỉ bị kéo chậm theo (đã loại khỏi nguyên nhân)",
+   "gridPos": {
+    "x": 0,
+    "y": 33,
+    "w": 24,
+    "h": 8
+   },
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "infinity-rca"
+   },
+   "targets": [
+    {
+     "refId": "a",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "infinity-rca"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "http://localhost:3000/public/rca/paired-d-001/${ca}.json",
+     "url_options": {
+      "method": "GET",
+      "data": ""
+     },
+     "root_selector": "lan_truyen",
+     "columns": [
+      {
+       "selector": "noi",
+       "text": "noi",
+       "type": "string"
+      },
+      {
+       "selector": "dau_hieu",
+       "text": "dau_hieu",
+       "type": "string"
+      },
+      {
+       "selector": "chi_tiet",
+       "text": "chi_tiet",
+       "type": "string"
+      },
+      {
+       "selector": "truoc",
+       "text": "truoc",
+       "type": "string"
+      },
+      {
+       "selector": "sau",
+       "text": "sau",
+       "type": "string"
+      },
+      {
+       "selector": "vuot",
+       "text": "vuot",
+       "type": "string"
+      },
+      {
+       "selector": "do",
+       "text": "do",
+       "type": "string"
+      },
+      {
+       "selector": "diem",
+       "text": "diem",
+       "type": "number"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "—",
+     "custom": {
+      "cellOptions": {
+       "type": "auto",
+       "wrapText": true
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Trung vị nền"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 100
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Trung vị sau"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 100
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Tỷ lệ vượt ngưỡng"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 130
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Điểm"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 80
+       }
+      ]
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "noi": 0,
+       "dau_hieu": 1,
+       "chi_tiet": 2,
+       "truoc": 3,
+       "sau": 4,
+       "vuot": 5,
+       "do": 6,
+       "diem": 7
+      },
+      "renameByName": {
+       "noi": "Nơi thấy chậm",
+       "dau_hieu": "Dấu hiệu",
+       "chi_tiet": "Thao tác",
+       "truoc": "Trung vị nền",
+       "sau": "Trung vị sau",
+       "vuot": "Tỷ lệ vượt ngưỡng",
+       "do": "Chậm vì chờ",
+       "diem": "Điểm"
+      }
+     }
+    }
+   ],
+   "options": {
+    "showHeader": true,
+    "cellHeight": "sm",
+    "footer": {
+     "show": false
+    }
+   }
+  },
+  {
    "id": 3,
    "type": "table",
    "title": "Bản, hash, trạng thái và cửa sổ",
    "gridPos": {
     "x": 0,
-    "y": 13,
+    "y": 41,
     "w": 24,
     "h": 22
    },
@@ -583,7 +1195,7 @@
    "title": "Thực thể theo entity_ranking — giữ thứ tự nguồn",
    "gridPos": {
     "x": 0,
-    "y": 35,
+    "y": 63,
     "w": 24,
     "h": 10
    },
@@ -692,7 +1304,7 @@
    "title": "Chú giải đồ thị dịch vụ",
    "gridPos": {
     "x": 0,
-    "y": 45,
+    "y": 73,
     "w": 24,
     "h": 5
    },
@@ -708,7 +1320,7 @@
    "description": "Đồ thị dịch vụ (chỉ hiển thị). Nút: thành phần của ca, màu và “#hạng” theo xếp hạng của bản đang chọn (đỏ: tự sinh — nghi nguồn; cam: kế thừa — bị kéo theo; xám: bình thường). Cạnh là quan sát trace gốc trong cửa sổ ca, không phải đầu ra phương pháp. Nhãn cạnh: số ở cửa sổ nền / sự cố; dòng dưới: số span lỗi (status ERROR) nền/sự cố và p95 thời lượng (ms). Dịch vụ → dịch vụ: quan hệ span cha–con khác service (đếm span con). Dịch vụ → DB/cache: span DB phía client (không gọi là request); đích là DB theo `db.name`, gộp về instance khi `db.name` không là thực thể của ca (vd. MongoDB `user_db`). RabbitMQ: span PRODUCER dịch vụ → broker (exchange, routing key), span CONSUMER broker → dịch vụ (queue); ca không có span RabbitMQ ghi ở tiêu đề nút broker. Bảng dưới đồ thị liệt kê đủ số; bấm nút dịch vụ để mở lớp thao tác.",
    "gridPos": {
     "x": 0,
-    "y": 50,
+    "y": 78,
     "w": 24,
     "h": 22
    },
@@ -934,7 +1546,7 @@
    "title": "Số liệu cạnh đồ thị dịch vụ — quan sát trace, không phải đầu ra phương pháp",
    "gridPos": {
     "x": 0,
-    "y": 72,
+    "y": 100,
     "w": 24,
     "h": 10
    },
@@ -1105,7 +1717,7 @@
    "title": "Ghi chú đồ thị — phần không vẽ, gộp, thiếu RabbitMQ",
    "gridPos": {
     "x": 0,
-    "y": 82,
+    "y": 110,
     "w": 24,
     "h": 5
    },
@@ -1186,7 +1798,7 @@
    "title": "Trạng thái đầu ra cạnh",
    "gridPos": {
     "x": 0,
-    "y": 87,
+    "y": 115,
     "w": 24,
     "h": 3
    },
@@ -1246,7 +1858,7 @@
    "title": "Cạnh xếp hạng M1-FT — nguyên thứ tự và hạng nguồn",
    "gridPos": {
     "x": 0,
-    "y": 90,
+    "y": 118,
     "w": 24,
     "h": 10
    },
@@ -1340,7 +1952,7 @@
    "title": "Vùng nghi ngờ từ phương pháp",
    "gridPos": {
     "x": 0,
-    "y": 100,
+    "y": 128,
     "w": 24,
     "h": 5
    },
@@ -1409,7 +2021,7 @@
    "title": "Toàn bộ cờ M1 của bản đang xem",
    "gridPos": {
     "x": 0,
-    "y": 105,
+    "y": 133,
     "w": 24,
     "h": 10
    },
@@ -1498,7 +2110,7 @@
    "title": "Bằng chứng có cờ — ${dv}",
    "gridPos": {
     "x": 0,
-    "y": 115,
+    "y": 143,
     "w": 24,
     "h": 9
    },
@@ -1595,7 +2207,7 @@
    "type": "table",
    "title": "Lớp thao tác của ${dv} — kết quả truy vấn snapshot",
    "gridPos": {
-    "y": 124,
+    "y": 152,
     "h": 4,
     "w": 24,
     "x": 0
@@ -1663,7 +2275,7 @@
    "type": "table",
    "title": "Thao tác — bấm tên để xem chi tiết và bằng chứng",
    "gridPos": {
-    "y": 128,
+    "y": 156,
     "h": 13,
     "w": 24,
     "x": 0
@@ -1812,7 +2424,7 @@
    "title": "Chú giải đồ thị thao tác",
    "gridPos": {
     "x": 0,
-    "y": 141,
+    "y": 169,
     "w": 24,
     "h": 3
    },
@@ -1826,7 +2438,7 @@
    "type": "nodeGraph",
    "title": "Đồ thị thao tác — ${dv} và đầu mút qua biên",
    "gridPos": {
-    "y": 144,
+    "y": 172,
     "h": 18,
     "w": 24,
     "x": 0
@@ -2003,7 +2615,7 @@
    "type": "table",
    "title": "Chi tiết thao tác ${op:text} — điểm e chỉ ở đây/menu nút",
    "gridPos": {
-    "y": 162,
+    "y": 190,
     "h": 14,
     "w": 24,
     "x": 0
@@ -2104,7 +2716,7 @@
    "type": "table",
    "title": "Bằng chứng thao tác — ${op:text}",
    "gridPos": {
-    "y": 176,
+    "y": 204,
     "h": 9,
     "w": 24,
     "x": 0
@@ -2218,7 +2830,7 @@
    "type": "table",
    "title": "Ví dụ span cha–con đã quan sát",
    "gridPos": {
-    "y": 185,
+    "y": 213,
     "h": 8,
     "w": 24,
     "x": 0
@@ -2302,7 +2914,7 @@
    "title": "Trạng thái từng truy vấn sống — snapshot API",
    "gridPos": {
     "x": 0,
-    "y": 195,
+    "y": 223,
     "w": 24,
     "h": 9
    },
@@ -2428,7 +3040,7 @@
    "title": "Metric dev — truy vấn nguyên văn đã lưu",
    "gridPos": {
     "x": 0,
-    "y": 204,
+    "y": 232,
     "w": 24,
     "h": 6
    },
@@ -2525,7 +3137,7 @@
     "h": 9,
     "w": 8,
     "x": 0,
-    "y": 212
+    "y": 240
    },
    "datasource": {
     "type": "prometheus",
@@ -2579,7 +3191,7 @@
     "h": 9,
     "w": 8,
     "x": 8,
-    "y": 212
+    "y": 240
    },
    "datasource": {
     "type": "prometheus",
@@ -2633,7 +3245,7 @@
     "h": 9,
     "w": 8,
     "x": 16,
-    "y": 212
+    "y": 240
    },
    "datasource": {
     "type": "prometheus",
@@ -2687,7 +3299,7 @@
     "h": 10,
     "w": 12,
     "x": 0,
-    "y": 221
+    "y": 249
    },
    "datasource": {
     "type": "tempo",
@@ -2725,7 +3337,7 @@
     "h": 10,
     "w": 12,
     "x": 12,
-    "y": 221
+    "y": 249
    },
    "description": "Panel đang hiển thị dữ liệu truy vấn sống cho service và cửa sổ đã chọn. Nếu panel rỗng, đối chiếu trạng thái, số dòng và giờ truy vấn ở bảng snapshot API.",
    "datasource": {

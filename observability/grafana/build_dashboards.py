@@ -66,9 +66,52 @@ def walk(panels):
         yield from walk(p.get('panels', []))
 
 
+NEW_NOTE = ('**Hai phương pháp chạy trên cùng một cảnh báo.** V082 (bản trước) lấy nền sát cảnh báo và chỉ nêu tên thành phần. '
+            '**Phương pháp mới** ước lượng lúc lỗi bắt đầu (t₀), lấy 5 phút trước t₀ làm nền, tách từng yêu cầu thành '
+            '“chờ bên khác” và “tự xử lý”, nên chỉ ra được cả **cạnh** (A → B: chậm khi A chờ B). '
+            'Phương pháp mới chạy sau V082 khoảng 1–2 phút. Giờ trong các bảng này là giờ Việt Nam.')
+
+
+def new_method():
+    """T-087: bốn bảng của phương pháp mới, đọc paired-d-001/<ca>.json do rca/online/paired_d_watcher.py ghi. Không đổi bảng V082."""
+    url = 'http://localhost:3000/public/rca/paired-d-001/${ca}.json'  # bộ riêng, không nằm trong bộ của V082
+
+    def table(pid, title, root, cols, x, y, w, h, widths=()):
+        over = [{'matcher': {'id': 'byName', 'options': name}, 'properties': [{'id': 'custom.width', 'value': px}]}
+                for name, px in widths]
+        return {'id': pid, 'type': 'table', 'title': title, 'gridPos': {'x': x, 'y': y, 'w': w, 'h': h}, 'datasource': INF,
+                'targets': [infinity('a', url, root, [(c, t) for c, _, t in cols])],
+                'fieldConfig': {'defaults': {'noValue': '—', 'custom': {'cellOptions': {'type': 'auto', 'wrapText': True}}},
+                                'overrides': over},
+                'transformations': [{'id': 'organize', 'options': {'indexByName': {c: i for i, (c, _, _) in enumerate(cols)},
+                                                                   'renameByName': {c: n for c, n, _ in cols}}}],
+                'options': {'showHeader': True, 'cellHeight': 'sm', 'footer': {'show': False}}}
+    s, n = 'string', 'number'
+    return [
+        {'id': 50, 'type': 'text', 'title': 'Đọc phần này', 'gridPos': {'x': 0, 'y': 13, 'w': 24, 'h': 3},
+         'options': {'mode': 'markdown', 'content': NEW_NOTE}},
+        table(51, 'Kết luận nguyên nhân gốc — ca ${ca}', 'so_sanh',
+              [('cach', 'Phương pháp', s), ('nguyen_nhan', 'Nguyên nhân (hạng 1)', s), ('ghi_chu', 'Cách chọn nền, hạng sau', s)],
+              0, 16, 14, 8, [('Phương pháp', 160), ('Nguyên nhân (hạng 1)', 260)]),
+        table(52, 'Phương pháp mới — mốc thời gian đã dùng', 'nen', [('muc', 'Mục', s), ('gia_tri', 'Giá trị', s)],
+              14, 16, 10, 8, [('Mục', 230)]),
+        table(53, 'Phương pháp mới — vì sao chọn vị trí này', 'bang_chung',
+              [('hang', 'Hạng', n), ('vi_tri', 'Vị trí', s), ('dau_hieu', 'Dấu hiệu', s), ('chi_tiet', 'Thao tác', s),
+               ('truoc', 'Trung vị nền', s), ('sau', 'Trung vị sau', s), ('nguong', 'Ngưỡng', s),
+               ('vuot', 'Tỷ lệ vượt ngưỡng', s), ('vi_sao', 'Vì sao tính cho vị trí này', s), ('diem', 'Điểm', n)],
+              0, 24, 24, 9, [('Hạng', 60), ('Vị trí', 210), ('Trung vị nền', 100), ('Trung vị sau', 100), ('Ngưỡng', 90),
+                             ('Tỷ lệ vượt ngưỡng', 130), ('Điểm', 80)]),
+        table(54, 'Phương pháp mới — nơi chỉ bị kéo chậm theo (đã loại khỏi nguyên nhân)', 'lan_truyen',
+              [('noi', 'Nơi thấy chậm', s), ('dau_hieu', 'Dấu hiệu', s), ('chi_tiet', 'Thao tác', s),
+               ('truoc', 'Trung vị nền', s), ('sau', 'Trung vị sau', s), ('vuot', 'Tỷ lệ vượt ngưỡng', s), ('do', 'Chậm vì chờ', s),
+               ('diem', 'Điểm', n)],
+              0, 33, 24, 8, [('Trung vị nền', 100), ('Trung vị sau', 100), ('Tỷ lệ vượt ngưỡng', 130), ('Điểm', 80)]),
+    ]
+
+
 def incidents(base):
     d = copy.deepcopy(base)
-    d.update(id=None, version=1, title='RCA — sự cố (V082, V071, P7)',
+    d.update(id=None, version=1, title='RCA — sự cố (phương pháp mới, V082, V071, P7)',
              tags=['RCA', 'T-068', 'su-co'], editable=False)
     shift = 42  # 41 (h5) + 40 (h22) + 42 (h10) + 43 (h5)
     for p in walk(d['panels']):
@@ -127,6 +170,10 @@ def incidents(base):
                                                                               'chi_tiet': 'Chi tiết'}}}],
          'options': {'showHeader': True, 'cellHeight': 'sm', 'footer': {'show': False}}},
     ]
+    for p in walk(d['panels']):  # T-087: chèn phần phương pháp mới ngay dưới danh sách ca, đẩy phần cũ xuống 28 hàng
+        if p['gridPos']['y'] >= 13:
+            p['gridPos']['y'] += 28
+    d['panels'] += new_method()
     d['panels'].sort(key=lambda p: (p['gridPos']['y'], p['gridPos']['x']))
     return d
 
