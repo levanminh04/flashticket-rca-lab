@@ -107,6 +107,9 @@ def main():
     log('bắt đầu canh', online, 'gói', GOI.name)
     while not (ra / 'DUNG').exists():
         ds = sorted(viec(online, ra, tu), reverse=True)  # ca mới nhất trước: demo cần thấy ngay
+        for _, ca in ds[1:]:
+            if not (ra / f'{ca}.json').exists():
+                ghi(ra / f'{ca}.json', thong_bao(ca, 'Đang xếp hàng, chờ ca mới hơn chạy xong', 'cho'))
         if ds:
             mot(ds[0][1], ds[0][0], ra, tam)
         elif '--mot-lan' in sys.argv:
