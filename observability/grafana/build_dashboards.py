@@ -38,9 +38,10 @@ if not re.fullmatch(r'dev|online-[a-z0-9-]+|t0[0-9]{2}-[a-z0-9-]+', BO):
     raise SystemExit('RCA_G1_BO phải là dev, online-… hoặc tên bộ cũ dạng t0xx-…')
 DATA = 'http://localhost:3000/public/rca/' + BO_GOC  # đổi sang BO ở write()
 V082 = 'V082-V066+H8a'
-NOTE = ('**Đồ thị dịch vụ (chỉ hiển thị).** Nút: thành phần của ca, màu và “#hạng” theo xếp hạng của **bản đang chọn** '
-        '(đỏ: tự sinh — nghi nguồn; cam: kế thừa — bị kéo theo; xám: bình thường). '
-        '**Cạnh là quan sát trace gốc trong cửa sổ ca, không phải đầu ra phương pháp.** Nhãn cạnh: số ở cửa sổ nền / '
+NOTE = ('**Đồ thị dịch vụ (chỉ hiển thị).** Màu và “#hạng” theo phương pháp ghi ở tiêu đề đồ thị. '
+        '**Đỏ: nghi là nguồn** (hạng 1; nếu là đường gọi thì đỏ cả đường và hai đầu). **Cam: chỉ chậm theo.** Xám: còn lại. '
+        'Ca chưa chạy phương pháp mới thì tô theo V082. '
+        '**Số trên cạnh là quan sát trace gốc trong cửa sổ ca, không phải đầu ra phương pháp.** Nhãn cạnh: số ở cửa sổ nền / '
         'sự cố; dòng dưới: số span lỗi (status ERROR) nền/sự cố và p95 thời lượng (ms). '
         'Dịch vụ → dịch vụ: quan hệ span cha–con khác service (đếm span con). Dịch vụ → DB/cache: **span DB phía client** '
         '(không gọi là request); đích là DB theo `db.name`, gộp về instance khi `db.name` không là thực thể của ca '
@@ -69,7 +70,7 @@ def walk(panels):
 NEW_NOTE = ('**Hai phương pháp chạy trên cùng một cảnh báo.** V082 (bản trước) lấy nền sát cảnh báo và chỉ nêu tên thành phần. '
             '**Phương pháp mới** ước lượng lúc lỗi bắt đầu (t₀), lấy 5 phút trước t₀ làm nền, tách từng yêu cầu thành '
             '“chờ bên khác” và “tự xử lý”, nên chỉ ra được cả **cạnh** (A → B: chậm khi A chờ B). '
-            'Phương pháp mới chạy sau V082 khoảng 1–2 phút. Giờ trong các bảng này là giờ Việt Nam.')
+            'Nơi hạng 1 chưa đủ bằng chứng thì ghi rõ “bằng chứng chưa đủ”. Phương pháp mới chạy sau V082 khoảng 1–2 phút. Giờ trong các bảng này là giờ Việt Nam.')
 
 
 SHORT = {  # lời giải thích đầy đủ nằm trong file kết quả; bảng chỉ hiện câu ngắn cho vừa cột
@@ -171,7 +172,7 @@ def incidents(base):
     for p in walk(d['panels']):
         if p['gridPos']['y'] >= 45:
             p['gridPos']['y'] += shift
-    graph_url = f'{DATA}/service-graph/${{ban}}/${{ca}}.json'
+    graph_url = 'http://localhost:3000/public/rca/paired-d-001/do-thi/${ban}/${ca}.json'  # paired_d_watcher.py dựng
     node_cols = [('id', 'string'), ('title', 'string'), ('mainstat', 'string'), ('secondarystat', 'string'),
                  ('color', 'string'), ('detail__lop', 'string'), ('detail__hang', 'number'),
                  ('detail__span_N', 'number'), ('detail__span_A', 'number'), ('detail__loi_N', 'number'),
@@ -181,7 +182,7 @@ def incidents(base):
                  ('detail__so_N', 'number'), ('detail__so_A', 'number'), ('detail__loi_N', 'number'),
                  ('detail__loi_A', 'number'), ('detail__p50_N_ms', 'number'), ('detail__p50_A_ms', 'number'),
                  ('detail__p95_N_ms', 'number'), ('detail__p95_A_ms', 'number'), ('detail__chi_tiet', 'string'),
-                 ('detail__can_cu', 'string')]
+                 ('detail__can_cu', 'string'), ('color', 'string'), ('thickness', 'number')]
     table_cols = [('source', 'string'), ('target', 'string'), ('detail__loai', 'string'), ('detail__don_vi', 'string'), ('detail__so_N', 'number'),
                   ('detail__so_A', 'number'), ('detail__loi_N', 'number'), ('detail__loi_A', 'number'),
                   ('detail__p50_N_ms', 'number'), ('detail__p50_A_ms', 'number'), ('detail__p95_N_ms', 'number'),
@@ -195,7 +196,7 @@ def incidents(base):
     d['panels'] += [
         {'id': 41, 'type': 'text', 'title': 'Chú giải đồ thị dịch vụ', 'gridPos': {'x': 0, 'y': 45, 'w': 24, 'h': 5},
          'options': {'mode': 'markdown', 'content': NOTE}},
-        {'id': 40, 'type': 'nodeGraph', 'title': 'Đồ thị dịch vụ — ca ${ca} — bản ${ban}',
+        {'id': 40, 'type': 'nodeGraph', 'title': 'Đồ thị dịch vụ — ca ${ca} — ${theo}',
          'description': NOTE.replace('**', ''), 'gridPos': {'x': 0, 'y': 50, 'w': 24, 'h': 22}, 'datasource': INF,
          'targets': [infinity('nodes', graph_url, 'nut', node_cols), infinity('edges', graph_url, 'canh', edge_cols)],
          # T-068 R1: link chỉ gắn vào trường detail__url của nút (file đồ thị dựng sẵn đường dẫn đúng bản, ca,
@@ -232,6 +233,10 @@ def incidents(base):
             assert p['options']['content'].count(cu) == 1
             p['options']['content'] = p['options']['content'].replace(cu, 'V082 là bản trước phương pháp mới (hai bên đặt cạnh nhau ở dưới)')
     fix_panels(d)
+    v = copy.deepcopy(next(v for v in d['templating']['list'] if v['name'] == 't_tu'))  # chữ "tô theo …" ở tiêu đề đồ thị
+    v.update(name='theo', label='theo', skipUrlSync=True)  # chữ cũ trên URL không đè chữ của ca đang mở
+    v['query']['infinityQuery'].update(url=graph_url, root_selector='$$.([{"v":theo}])')
+    d['templating']['list'].append(v)
     d['panels'] += new_method()
     d['panels'].sort(key=lambda p: (p['gridPos']['y'], p['gridPos']['x']))
     return d

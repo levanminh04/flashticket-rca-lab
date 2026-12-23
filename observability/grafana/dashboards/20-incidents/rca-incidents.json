@@ -357,6 +357,51 @@
     "multi": false,
     "current": {},
     "options": []
+   },
+   {
+    "name": "theo",
+    "label": "theo",
+    "type": "query",
+    "datasource": {
+     "type": "yesoreyeram-infinity-datasource",
+     "uid": "infinity-rca"
+    },
+    "query": {
+     "queryType": "infinity",
+     "infinityQuery": {
+      "refId": "v",
+      "datasource": {
+       "type": "yesoreyeram-infinity-datasource",
+       "uid": "infinity-rca"
+      },
+      "type": "json",
+      "source": "url",
+      "parser": "backend",
+      "format": "table",
+      "url": "http://localhost:3000/public/rca/paired-d-001/do-thi/${ban}/${ca}.json",
+      "url_options": {
+       "method": "GET",
+       "data": ""
+      },
+      "root_selector": "$$.([{\"v\":theo}])",
+      "columns": [
+       {
+        "selector": "v",
+        "text": "v",
+        "type": "string"
+       }
+      ]
+     },
+     "query": "",
+     "refId": "variable"
+    },
+    "refresh": 1,
+    "hide": 2,
+    "includeAll": false,
+    "multi": false,
+    "current": {},
+    "options": [],
+    "skipUrlSync": true
    }
   ]
  },
@@ -525,7 +570,7 @@
    },
    "options": {
     "mode": "markdown",
-    "content": "**Hai phương pháp chạy trên cùng một cảnh báo.** V082 (bản trước) lấy nền sát cảnh báo và chỉ nêu tên thành phần. **Phương pháp mới** ước lượng lúc lỗi bắt đầu (t₀), lấy 5 phút trước t₀ làm nền, tách từng yêu cầu thành “chờ bên khác” và “tự xử lý”, nên chỉ ra được cả **cạnh** (A → B: chậm khi A chờ B). Phương pháp mới chạy sau V082 khoảng 1–2 phút. Giờ trong các bảng này là giờ Việt Nam."
+    "content": "**Hai phương pháp chạy trên cùng một cảnh báo.** V082 (bản trước) lấy nền sát cảnh báo và chỉ nêu tên thành phần. **Phương pháp mới** ước lượng lúc lỗi bắt đầu (t₀), lấy 5 phút trước t₀ làm nền, tách từng yêu cầu thành “chờ bên khác” và “tự xử lý”, nên chỉ ra được cả **cạnh** (A → B: chậm khi A chờ B). Nơi hạng 1 chưa đủ bằng chứng thì ghi rõ “bằng chứng chưa đủ”. Phương pháp mới chạy sau V082 khoảng 1–2 phút. Giờ trong các bảng này là giờ Việt Nam."
    }
   },
   {
@@ -1456,14 +1501,14 @@
    },
    "options": {
     "mode": "markdown",
-    "content": "**Đồ thị dịch vụ (chỉ hiển thị).** Nút: thành phần của ca, màu và “#hạng” theo xếp hạng của **bản đang chọn** (đỏ: tự sinh — nghi nguồn; cam: kế thừa — bị kéo theo; xám: bình thường). **Cạnh là quan sát trace gốc trong cửa sổ ca, không phải đầu ra phương pháp.** Nhãn cạnh: số ở cửa sổ nền / sự cố; dòng dưới: số span lỗi (status ERROR) nền/sự cố và p95 thời lượng (ms). Dịch vụ → dịch vụ: quan hệ span cha–con khác service (đếm span con). Dịch vụ → DB/cache: **span DB phía client** (không gọi là request); đích là DB theo `db.name`, gộp về instance khi `db.name` không là thực thể của ca (vd. MongoDB `user_db`). RabbitMQ: span PRODUCER dịch vụ → broker (exchange, routing key), span CONSUMER broker → dịch vụ (queue); ca không có span RabbitMQ ghi ở tiêu đề nút broker. Bảng dưới đồ thị liệt kê đủ số; bấm nút dịch vụ để mở lớp thao tác."
+    "content": "**Đồ thị dịch vụ (chỉ hiển thị).** Màu và “#hạng” theo phương pháp ghi ở tiêu đề đồ thị. **Đỏ: nghi là nguồn** (hạng 1; nếu là đường gọi thì đỏ cả đường và hai đầu). **Cam: chỉ chậm theo.** Xám: còn lại. Ca chưa chạy phương pháp mới thì tô theo V082. **Số trên cạnh là quan sát trace gốc trong cửa sổ ca, không phải đầu ra phương pháp.** Nhãn cạnh: số ở cửa sổ nền / sự cố; dòng dưới: số span lỗi (status ERROR) nền/sự cố và p95 thời lượng (ms). Dịch vụ → dịch vụ: quan hệ span cha–con khác service (đếm span con). Dịch vụ → DB/cache: **span DB phía client** (không gọi là request); đích là DB theo `db.name`, gộp về instance khi `db.name` không là thực thể của ca (vd. MongoDB `user_db`). RabbitMQ: span PRODUCER dịch vụ → broker (exchange, routing key), span CONSUMER broker → dịch vụ (queue); ca không có span RabbitMQ ghi ở tiêu đề nút broker. Bảng dưới đồ thị liệt kê đủ số; bấm nút dịch vụ để mở lớp thao tác."
    }
   },
   {
    "id": 40,
    "type": "nodeGraph",
-   "title": "Đồ thị dịch vụ — ca ${ca} — bản ${ban}",
-   "description": "Đồ thị dịch vụ (chỉ hiển thị). Nút: thành phần của ca, màu và “#hạng” theo xếp hạng của bản đang chọn (đỏ: tự sinh — nghi nguồn; cam: kế thừa — bị kéo theo; xám: bình thường). Cạnh là quan sát trace gốc trong cửa sổ ca, không phải đầu ra phương pháp. Nhãn cạnh: số ở cửa sổ nền / sự cố; dòng dưới: số span lỗi (status ERROR) nền/sự cố và p95 thời lượng (ms). Dịch vụ → dịch vụ: quan hệ span cha–con khác service (đếm span con). Dịch vụ → DB/cache: span DB phía client (không gọi là request); đích là DB theo `db.name`, gộp về instance khi `db.name` không là thực thể của ca (vd. MongoDB `user_db`). RabbitMQ: span PRODUCER dịch vụ → broker (exchange, routing key), span CONSUMER broker → dịch vụ (queue); ca không có span RabbitMQ ghi ở tiêu đề nút broker. Bảng dưới đồ thị liệt kê đủ số; bấm nút dịch vụ để mở lớp thao tác.",
+   "title": "Đồ thị dịch vụ — ca ${ca} — ${theo}",
+   "description": "Đồ thị dịch vụ (chỉ hiển thị). Màu và “#hạng” theo phương pháp ghi ở tiêu đề đồ thị. Đỏ: nghi là nguồn (hạng 1; nếu là đường gọi thì đỏ cả đường và hai đầu). Cam: chỉ chậm theo. Xám: còn lại. Ca chưa chạy phương pháp mới thì tô theo V082. Số trên cạnh là quan sát trace gốc trong cửa sổ ca, không phải đầu ra phương pháp. Nhãn cạnh: số ở cửa sổ nền / sự cố; dòng dưới: số span lỗi (status ERROR) nền/sự cố và p95 thời lượng (ms). Dịch vụ → dịch vụ: quan hệ span cha–con khác service (đếm span con). Dịch vụ → DB/cache: span DB phía client (không gọi là request); đích là DB theo `db.name`, gộp về instance khi `db.name` không là thực thể của ca (vd. MongoDB `user_db`). RabbitMQ: span PRODUCER dịch vụ → broker (exchange, routing key), span CONSUMER broker → dịch vụ (queue); ca không có span RabbitMQ ghi ở tiêu đề nút broker. Bảng dưới đồ thị liệt kê đủ số; bấm nút dịch vụ để mở lớp thao tác.",
    "gridPos": {
     "x": 0,
     "y": 82,
@@ -1485,7 +1530,7 @@
      "source": "url",
      "parser": "backend",
      "format": "table",
-     "url": "http://localhost:3000/public/rca/online-demo-001/service-graph/${ban}/${ca}.json",
+     "url": "http://localhost:3000/public/rca/paired-d-001/do-thi/${ban}/${ca}.json",
      "url_options": {
       "method": "GET",
       "data": ""
@@ -1564,7 +1609,7 @@
      "source": "url",
      "parser": "backend",
      "format": "table",
-     "url": "http://localhost:3000/public/rca/online-demo-001/service-graph/${ban}/${ca}.json",
+     "url": "http://localhost:3000/public/rca/paired-d-001/do-thi/${ban}/${ca}.json",
      "url_options": {
       "method": "GET",
       "data": ""
@@ -1655,6 +1700,16 @@
        "selector": "detail__can_cu",
        "text": "detail__can_cu",
        "type": "string"
+      },
+      {
+       "selector": "color",
+       "text": "color",
+       "type": "string"
+      },
+      {
+       "selector": "thickness",
+       "text": "thickness",
+       "type": "number"
       }
      ]
     }
@@ -1711,7 +1766,7 @@
      "source": "url",
      "parser": "backend",
      "format": "table",
-     "url": "http://localhost:3000/public/rca/online-demo-001/service-graph/${ban}/${ca}.json",
+     "url": "http://localhost:3000/public/rca/paired-d-001/do-thi/${ban}/${ca}.json",
      "url_options": {
       "method": "GET",
       "data": ""
@@ -1882,7 +1937,7 @@
      "source": "url",
      "parser": "backend",
      "format": "table",
-     "url": "http://localhost:3000/public/rca/online-demo-001/service-graph/${ban}/${ca}.json",
+     "url": "http://localhost:3000/public/rca/paired-d-001/do-thi/${ban}/${ca}.json",
      "url_options": {
       "method": "GET",
       "data": ""
