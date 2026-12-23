@@ -8,7 +8,7 @@
   "T-068",
   "su-co"
  ],
- "timezone": "utc",
+ "timezone": "Asia/Ho_Chi_Minh",
  "editable": false,
  "schemaVersion": 42,
  "refresh": "",
@@ -407,7 +407,7 @@
       "method": "GET",
       "data": ""
      },
-     "root_selector": "$$.([su_co.{\"ma\":ma,\"nguon\":nguon,\"trang_thai_chay\":trang_thai_chay,\"ket_luan\":ket_luan,\"tu\":$fromMillis(tu),\"den\":$fromMillis(den)}])",
+     "root_selector": "$$.([su_co^(>tu).{\"ma\":ma,\"nguon\":nguon,\"trang_thai_chay\":trang_thai_chay,\"ket_luan\":ket_luan,\"tu\":$fromMillis(tu,\"[Y0001]-[M01]-[D01] [H01]:[m01]\",\"+0700\"),\"den\":$fromMillis(den,\"[Y0001]-[M01]-[D01] [H01]:[m01]\",\"+0700\"),\"tu_goc\":$fromMillis(tu),\"den_goc\":$fromMillis(den)}])",
      "columns": [
       {
        "selector": "ma",
@@ -438,6 +438,16 @@
        "selector": "den",
        "text": "den",
        "type": "string"
+      },
+      {
+       "selector": "tu_goc",
+       "text": "tu_goc",
+       "type": "string"
+      },
+      {
+       "selector": "den_goc",
+       "text": "den_goc",
+       "type": "string"
       }
      ]
     }
@@ -463,9 +473,33 @@
         "value": [
          {
           "title": "Mở ca",
-          "url": "/d/t065-l8b-rca?var-ban=${ban:percentencode}&var-ca=${__data.fields.ma}&var-dv=${dv}&var-op=&from=${__data.fields.tu}&to=${__data.fields.den}"
+          "url": "/d/t065-l8b-rca?var-ban=${ban:percentencode}&var-ca=${__data.fields.ma}&var-dv=${dv}&var-op=&from=${__data.fields.tu_goc}&to=${__data.fields.den_goc}"
          }
         ]
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "tu_goc"
+      },
+      "properties": [
+       {
+        "id": "custom.hidden",
+        "value": true
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "den_goc"
+      },
+      "properties": [
+       {
+        "id": "custom.hidden",
+        "value": true
        }
       ]
      }
@@ -1233,7 +1267,7 @@
       "method": "GET",
       "data": ""
      },
-     "root_selector": "$$.([{\"a_truong\":\"Bản\",\"b_gia_tri\":ban.ban},{\"a_truong\":\"Trạng thái bản\",\"b_gia_tri\":ban.trang_thai},{\"a_truong\":\"Trạng thái chạy\",\"b_gia_tri\":trang_thai_chay},{\"a_truong\":\"Hash cấu hình (JSON chuẩn hóa)\",\"b_gia_tri\":ban.cau_hinh_sha256 ? ban.cau_hinh_sha256 : \"null — chỉ mục nguồn chưa cấp\"},{\"a_truong\":\"Hash byte file cấu hình\",\"b_gia_tri\":ban.cau_hinh_file_sha256 ? ban.cau_hinh_file_sha256 : \"null — chỉ mục nguồn chưa cấp\"},{\"a_truong\":\"Hash mã nguồn\",\"b_gia_tri\":ban.ma_nguon_sha256 ? ban.ma_nguon_sha256 : \"null — chỉ mục nguồn chưa cấp\"},{\"a_truong\":\"Hash đầu ra\",\"b_gia_tri\":ban.sha256_output ? ban.sha256_output : \"không có đầu ra\"},{\"a_truong\":\"Bắt đầu (bao gồm)\",\"b_gia_tri\":tu_utc},{\"a_truong\":\"Kết thúc (loại trừ)\",\"b_gia_tri\":den_loai_tru},{\"a_truong\":\"Nguồn đầu ra\",\"b_gia_tri\":ban.nguon_output ? ban.nguon_output : \"không có đầu ra phương pháp\"},{\"a_truong\":\"Lỗi chạy (nguồn)\",\"b_gia_tri\":loi_chay ? loi_chay : \"không có\"},{\"a_truong\":\"Nguồn cửa sổ ca\",\"b_gia_tri\":nguon_cua_so},{\"a_truong\":\"Kết luận phương pháp\",\"b_gia_tri\":su_co.ket_luan ? su_co.ket_luan : \"không có — lỗi chạy\"},{\"a_truong\":\"Ghi chú hash\",\"b_gia_tri\":ban.ghi_chu_hash},{\"a_truong\":\"Giới hạn\",\"b_gia_tri\":gioi_han}])",
+     "root_selector": "$$.([{\"a_truong\":\"Bản\",\"b_gia_tri\":ban.ban},{\"a_truong\":\"Trạng thái bản\",\"b_gia_tri\":ban.trang_thai},{\"a_truong\":\"Trạng thái chạy\",\"b_gia_tri\":trang_thai_chay},{\"a_truong\":\"Hash cấu hình (JSON chuẩn hóa)\",\"b_gia_tri\":ban.cau_hinh_sha256 ? ban.cau_hinh_sha256 : \"null — chỉ mục nguồn chưa cấp\"},{\"a_truong\":\"Hash byte file cấu hình\",\"b_gia_tri\":ban.cau_hinh_file_sha256 ? ban.cau_hinh_file_sha256 : \"null — chỉ mục nguồn chưa cấp\"},{\"a_truong\":\"Hash mã nguồn\",\"b_gia_tri\":ban.ma_nguon_sha256 ? ban.ma_nguon_sha256 : \"null — chỉ mục nguồn chưa cấp\"},{\"a_truong\":\"Hash đầu ra\",\"b_gia_tri\":ban.sha256_output ? ban.sha256_output : \"không có đầu ra\"},{\"a_truong\":\"Bắt đầu (bao gồm)\",\"b_gia_tri\":$fromMillis(cua_so_ms[0],\"[Y0001]-[M01]-[D01] [H01]:[m01]:[s01]\",\"+0700\") & \" (giờ Việt Nam)\"},{\"a_truong\":\"Kết thúc (loại trừ)\",\"b_gia_tri\":$fromMillis(cua_so_ms[1],\"[Y0001]-[M01]-[D01] [H01]:[m01]:[s01]\",\"+0700\") & \" (giờ Việt Nam)\"},{\"a_truong\":\"Nguồn đầu ra\",\"b_gia_tri\":ban.nguon_output ? ban.nguon_output : \"không có đầu ra phương pháp\"},{\"a_truong\":\"Lỗi chạy (nguồn)\",\"b_gia_tri\":loi_chay ? loi_chay : \"không có\"},{\"a_truong\":\"Nguồn cửa sổ ca\",\"b_gia_tri\":nguon_cua_so},{\"a_truong\":\"Kết luận phương pháp\",\"b_gia_tri\":su_co.ket_luan ? su_co.ket_luan : \"không có — lỗi chạy\"},{\"a_truong\":\"Ghi chú hash\",\"b_gia_tri\":ban.ghi_chu_hash},{\"a_truong\":\"Giới hạn\",\"b_gia_tri\":gioi_han}])",
      "columns": [
       {
        "selector": "a_truong",
@@ -2297,7 +2331,7 @@
         "value": [
          {
           "title": "Mở Explore",
-          "url": "${__value.raw}",
+          "url": "${__data.fields.url:raw}",
           "targetBlank": true
          }
         ]
@@ -3223,7 +3257,7 @@
         "value": [
          {
           "title": "Mở metric đã lưu",
-          "url": "${__value.raw}",
+          "url": "${__data.fields.url:raw}",
           "targetBlank": true
          }
         ]

@@ -119,10 +119,54 @@ def new_method():
     ]
 
 
+GIO_VN = '"[Y0001]-[M01]-[D01] [H01]:[m01]","+0700"'
+
+
+def case_list(p):
+    """Bảng danh sách ca: ca mới lên đầu, tu/den hiện giờ Việt Nam; link mở ca dùng mốc gốc ở hai cột ẩn."""
+    t = p['targets'][0]
+    for cu, moi in (('su_co.{', 'su_co^(>tu).{'),
+                    ('"tu":$fromMillis(tu),"den":$fromMillis(den)',
+                     f'"tu":$fromMillis(tu,{GIO_VN}),"den":$fromMillis(den,{GIO_VN}),'
+                     '"tu_goc":$fromMillis(tu),"den_goc":$fromMillis(den)')):
+        assert t['root_selector'].count(cu) == 1
+        t['root_selector'] = t['root_selector'].replace(cu, moi)
+    link = p['fieldConfig']['overrides'][0]['properties'][0]['value'][0]
+    for c in ('tu', 'den'):
+        assert link['url'].count('${__data.fields.%s}' % c) == 1
+        link['url'] = link['url'].replace('${__data.fields.%s}' % c, '${__data.fields.%s_goc}' % c)
+        t['columns'].append({'selector': c + '_goc', 'text': c + '_goc', 'type': 'string'})
+        p['fieldConfig']['overrides'].append({'matcher': {'id': 'byName', 'options': c + '_goc'},
+                                              'properties': [{'id': 'custom.hidden', 'value': True}]})
+    return p
+
+
+def fix_panels(d):
+    """Trang sự cố: danh sách ca, giờ Việt Nam ở bảng "Bản, hash…", link bằng chứng bị mã hóa hai lần."""
+    done = set()
+    for p in walk(d['panels']):
+        if p['id'] == 2:
+            case_list(p)
+        elif p['id'] == 3:
+            t = p['targets'][0]
+            for i, cu in enumerate(('"b_gia_tri":tu_utc', '"b_gia_tri":den_loai_tru')):
+                assert t['root_selector'].count(cu) == 1
+                t['root_selector'] = t['root_selector'].replace(
+                    cu, f'"b_gia_tri":$fromMillis(cua_so_ms[{i}],"[Y0001]-[M01]-[D01] [H01]:[m01]:[s01]","+0700") & " (giờ Việt Nam)"')
+        elif p['id'] in (10, 29):  # ${__value.raw} bị Grafana mã hóa thêm một lần (%7B → %257B) nên Explore mở trang trống
+            link = p['fieldConfig']['overrides'][0]['properties'][0]['value'][0]
+            assert link['url'] == '${__value.raw}'
+            link['url'] = '${__data.fields.url:raw}'
+        else:
+            continue
+        done.add(p['id'])
+    assert done == {2, 3, 10, 29}, done
+
+
 def incidents(base):
     d = copy.deepcopy(base)
     d.update(id=None, version=1, title='RCA — sự cố (phương pháp mới, V082, V071, P7)',
-             tags=['RCA', 'T-068', 'su-co'], editable=False)
+             tags=['RCA', 'T-068', 'su-co'], timezone='Asia/Ho_Chi_Minh', editable=False)
     shift = 42  # 41 (h5) + 40 (h22) + 42 (h10) + 43 (h5)
     for p in walk(d['panels']):
         if p['gridPos']['y'] >= 45:
@@ -187,6 +231,7 @@ def incidents(base):
             cu = 'V082 là bản đề xuất cuối'
             assert p['options']['content'].count(cu) == 1
             p['options']['content'] = p['options']['content'].replace(cu, 'V082 là bản trước phương pháp mới (hai bên đặt cạnh nhau ở dưới)')
+    fix_panels(d)
     d['panels'] += new_method()
     d['panels'].sort(key=lambda p: (p['gridPos']['y'], p['gridPos']['x']))
     return d
@@ -200,7 +245,7 @@ def replay(base):
 
 def start(base_uid):
     d = {'uid': base_uid, 'id': None, 'version': 1, 'title': 'Bắt đầu tại đây — mục lục RCA FlashTicket',
-         'tags': ['RCA', 'T-068', 'muc-luc'], 'timezone': 'utc', 'editable': False, 'schemaVersion': 42,
+         'tags': ['RCA', 'T-068', 'muc-luc'], 'timezone': 'Asia/Ho_Chi_Minh', 'editable': False, 'schemaVersion': 42,
          'time': {'from': 'now-1h', 'to': 'now'}, 'templating': {'list': []}}
     text = ('## Bắt đầu tại đây\n\n'
             '- **[Hệ thống FlashTicket](/d/flashticket-he-thong)** — lưu lượng, độ trễ p90, lỗi 5xx theo service; '
@@ -231,6 +276,7 @@ def start(base_uid):
          'transformations': [{'id': 'organize', 'options': {'indexByName': {c: i for i, (c, _) in enumerate(cols)}}}],
          'options': {'showHeader': True, 'cellHeight': 'sm', 'footer': {'show': False}}},
     ]
+    case_list(d['panels'][1])
     return d
 
 
@@ -272,7 +318,7 @@ def system():
          'options': {'showTime': True, 'wrapLogMessage': True, 'sortOrder': 'Descending'}},
     ]
     return {'uid': 'flashticket-he-thong', 'id': None, 'version': 1, 'title': 'Hệ thống FlashTicket — lưu lượng, độ trễ, lỗi',
-            'tags': ['FlashTicket', 'T-068', 'he-thong'], 'timezone': 'utc', 'editable': False, 'schemaVersion': 42,
+            'tags': ['FlashTicket', 'T-068', 'he-thong'], 'timezone': 'Asia/Ho_Chi_Minh', 'editable': False, 'schemaVersion': 42,
             'refresh': '30s', 'time': {'from': 'now-1h', 'to': 'now'}, 'templating': {'list': []}, 'panels': panels}
 
 

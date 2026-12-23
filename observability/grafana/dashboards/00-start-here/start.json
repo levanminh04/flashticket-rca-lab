@@ -8,7 +8,7 @@
   "T-068",
   "muc-luc"
  ],
- "timezone": "utc",
+ "timezone": "Asia/Ho_Chi_Minh",
  "editable": false,
  "schemaVersion": 42,
  "time": {
@@ -64,7 +64,7 @@
       "method": "GET",
       "data": ""
      },
-     "root_selector": "$$.([su_co.{\"ma\":ma,\"nguon\":nguon,\"trang_thai_chay\":trang_thai_chay,\"ket_luan\":ket_luan,\"tu\":$fromMillis(tu),\"den\":$fromMillis(den)}])",
+     "root_selector": "$$.([su_co^(>tu).{\"ma\":ma,\"nguon\":nguon,\"trang_thai_chay\":trang_thai_chay,\"ket_luan\":ket_luan,\"tu\":$fromMillis(tu,\"[Y0001]-[M01]-[D01] [H01]:[m01]\",\"+0700\"),\"den\":$fromMillis(den,\"[Y0001]-[M01]-[D01] [H01]:[m01]\",\"+0700\"),\"tu_goc\":$fromMillis(tu),\"den_goc\":$fromMillis(den)}])",
      "columns": [
       {
        "selector": "ma",
@@ -95,6 +95,16 @@
        "selector": "den",
        "text": "den",
        "type": "string"
+      },
+      {
+       "selector": "tu_goc",
+       "text": "tu_goc",
+       "type": "string"
+      },
+      {
+       "selector": "den_goc",
+       "text": "den_goc",
+       "type": "string"
       }
      ]
     }
@@ -120,9 +130,33 @@
         "value": [
          {
           "title": "Mở ca",
-          "url": "/d/t065-l8b-rca?var-ban=V082-V066%2BH8a&var-ca=${__data.fields.ma}&var-op=&from=${__data.fields.tu}&to=${__data.fields.den}"
+          "url": "/d/t065-l8b-rca?var-ban=V082-V066%2BH8a&var-ca=${__data.fields.ma}&var-op=&from=${__data.fields.tu_goc}&to=${__data.fields.den_goc}"
          }
         ]
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "tu_goc"
+      },
+      "properties": [
+       {
+        "id": "custom.hidden",
+        "value": true
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "den_goc"
+      },
+      "properties": [
+       {
+        "id": "custom.hidden",
+        "value": true
        }
       ]
      }
