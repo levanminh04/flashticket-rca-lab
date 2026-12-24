@@ -171,7 +171,7 @@ def do_thi(ra):
     """Dựng lại đồ thị khi thiếu, hoặc khi đồ thị của bản cũ hay kết quả của ca mới hơn."""
     for f in DO_THI_CU.glob('*/*.json'):
         ca, ban = f.stem, f.parent.name
-        if not re.fullmatch('[a-f0-9]{8}', ca):
+        if not re.fullmatch('[a-f0-9]{8,12}', ca):
             continue
         p, q = ra / 'do-thi' / ban / f.name, ra / f.name
         try:
