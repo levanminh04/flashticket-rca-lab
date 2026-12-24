@@ -1,0 +1,132 @@
+{
+ "uid": "su-co-danh-sach",
+ "id": null,
+ "version": 1,
+ "title": "Danh sách sự cố",
+ "tags": [
+  "FlashTicket"
+ ],
+ "timezone": "Asia/Ho_Chi_Minh",
+ "editable": false,
+ "schemaVersion": 42,
+ "refresh": "30s",
+ "timepicker": {
+  "hidden": true
+ },
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "templating": {
+  "list": []
+ },
+ "links": [],
+ "panels": [
+  {
+   "id": 1,
+   "type": "table",
+   "title": "Sự cố hệ thống đã tự phát hiện, mới nhất ở trên",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 20
+   },
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "infinity-rca"
+   },
+   "targets": [
+    {
+     "refId": "a",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "infinity-rca"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "http://localhost:3000/public/rca/online-demo-001/du-lieu/V082-V066+H8a/chi-muc.json",
+     "url_options": {
+      "method": "GET",
+      "data": ""
+     },
+     "root_selector": "$$.([su_co[t_hat>=1797865690]^(>t_hat).{\"luc\":$fromMillis(t_hat*1000,\"[H01]:[m01]:[s01] ngày [D01]/[M01]/[Y0001]\",\"+0700\"),\"ma\":ma,\"xem\":\"Xem kết quả chẩn đoán\"}])",
+     "columns": [
+      {
+       "selector": "luc",
+       "text": "luc",
+       "type": "string"
+      },
+      {
+       "selector": "ma",
+       "text": "ma",
+       "type": "string"
+      },
+      {
+       "selector": "xem",
+       "text": "xem",
+       "type": "string"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "—",
+     "custom": {
+      "filterable": false,
+      "cellOptions": {
+       "type": "auto",
+       "wrapText": true
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Kết quả"
+      },
+      "properties": [
+       {
+        "id": "links",
+        "value": [
+         {
+          "title": "Xem kết quả chẩn đoán",
+          "url": "/d/su-co-ket-qua?var-ca=${__data.fields[\"Mã sự cố\"]}"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "luc": 0,
+       "ma": 1,
+       "xem": 2
+      },
+      "renameByName": {
+       "luc": "Thời điểm cảnh báo",
+       "ma": "Mã sự cố",
+       "xem": "Kết quả"
+      }
+     }
+    }
+   ],
+   "options": {
+    "showHeader": true,
+    "cellHeight": "lg",
+    "footer": {
+     "show": false
+    }
+   }
+  }
+ ]
+}

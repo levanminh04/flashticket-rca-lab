@@ -1,0 +1,227 @@
+{
+ "uid": "su-co-do-thi",
+ "id": null,
+ "version": 1,
+ "title": "Đồ thị phụ thuộc",
+ "tags": [
+  "FlashTicket"
+ ],
+ "timezone": "Asia/Ho_Chi_Minh",
+ "editable": false,
+ "schemaVersion": 42,
+ "refresh": "",
+ "timepicker": {
+  "hidden": true
+ },
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "ca",
+    "label": "Sự cố",
+    "type": "query",
+    "datasource": {
+     "type": "yesoreyeram-infinity-datasource",
+     "uid": "infinity-rca"
+    },
+    "refresh": 1,
+    "hide": 0,
+    "includeAll": false,
+    "multi": false,
+    "current": {},
+    "options": [],
+    "query": {
+     "queryType": "infinity",
+     "infinityQuery": {
+      "refId": "v",
+      "datasource": {
+       "type": "yesoreyeram-infinity-datasource",
+       "uid": "infinity-rca"
+      },
+      "type": "json",
+      "source": "url",
+      "parser": "backend",
+      "format": "table",
+      "url": "http://localhost:3000/public/rca/online-demo-001/du-lieu/V082-V066+H8a/chi-muc.json",
+      "url_options": {
+       "method": "GET",
+       "data": ""
+      },
+      "root_selector": "$$.([su_co[t_hat>=1797865690]^(>t_hat).{\"__text\":$fromMillis(t_hat*1000,\"[H01]:[m01] [D01]/[M01]\",\"+0700\") & \" · \" & ma,\"__value\":ma}])",
+      "columns": [
+       {
+        "selector": "__text",
+        "text": "__text",
+        "type": "string"
+       },
+       {
+        "selector": "__value",
+        "text": "__value",
+        "type": "string"
+       }
+      ]
+     },
+     "query": "",
+     "refId": "variable"
+    }
+   }
+  ]
+ },
+ "links": [
+  {
+   "type": "link",
+   "title": "Kết quả chẩn đoán",
+   "url": "/d/su-co-ket-qua",
+   "icon": "dashboard",
+   "targetBlank": false,
+   "asDropdown": false,
+   "includeVars": true,
+   "keepTime": false,
+   "tags": [],
+   "tooltip": ""
+  },
+  {
+   "type": "link",
+   "title": "Danh sách sự cố",
+   "url": "/d/su-co-danh-sach",
+   "icon": "dashboard",
+   "targetBlank": false,
+   "asDropdown": false,
+   "includeVars": false,
+   "keepTime": false,
+   "tags": [],
+   "tooltip": ""
+  }
+ ],
+ "panels": [
+  {
+   "id": 1,
+   "type": "nodeGraph",
+   "title": "Đồ thị phụ thuộc — đỏ: nghi là nguồn lỗi · cam: chỉ chậm theo · xám: bình thường hoặc chưa đủ bằng chứng",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 20
+   },
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "infinity-rca"
+   },
+   "description": "Ẩn các vị trí bình thường không nối với nơi nào có bất thường. Số # là hạng trong bảng xếp hạng.",
+   "targets": [
+    {
+     "refId": "nodes",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "infinity-rca"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "http://localhost:3000/public/rca/paired-d-001/do-thi/V082-V066+H8a/${ca}.json",
+     "url_options": {
+      "method": "GET",
+      "data": ""
+     },
+     "root_selector": "$$.($ten := {\"api-gateway\": \"Cổng API\", \"booking-service\": \"Dịch vụ đặt vé\", \"event-service\": \"Dịch vụ sự kiện\", \"payment-service\": \"Dịch vụ thanh toán\", \"ticket-service\": \"Dịch vụ phát hành vé\", \"user-service\": \"Dịch vụ người dùng\", \"booking_db\": \"CSDL đặt vé\", \"event_db\": \"CSDL sự kiện\", \"payment_db\": \"CSDL thanh toán\", \"ticket_db\": \"CSDL phát hành vé\", \"mongodb-instance\": \"CSDL người dùng\", \"postgresql-shared-instance\": \"Máy chủ CSDL\", \"cache\": \"Bộ nhớ đệm\", \"broker\": \"Hàng đợi tin nhắn\", \"config-discovery\": \"Cấu hình dịch vụ\", \"keycloak\": \"Đăng nhập\", \"keycloak_db\": \"CSDL đăng nhập\"};$dh := {\"Thời gian đợi lấy kết nối DB\": \"Thời gian đợi kết nối cơ sở dữ liệu\", \"Thời gian giữ kết nối DB\": \"Thời gian giữ kết nối cơ sở dữ liệu\", \"Tỷ lệ pool kết nối đang dùng\": \"Tỷ lệ kết nối đang dùng\", \"Yêu cầu đang đợi kết nối\": \"Số yêu cầu đang đợi kết nối\", \"Lượt hết hạn đợi kết nối\": \"Số lượt đợi kết nối quá hạn\", \"Thời gian cả yêu cầu\": \"Thời gian xử lý một yêu cầu\", \"Thời gian chờ bên được gọi\": \"Thời gian chờ bên được gọi trả lời\", \"Không đáp kiểm tra sống\": \"Dịch vụ không trả lời\", \"CPU dùng (nhân)\": \"CPU đang dùng (nhân)\"};$m := function($x){$lookup($ten,$x) ? $lookup($ten,$x) : $x};$n := function($v){$contains($v,\" → \") ? $m($substringBefore($v,\" → \")) & \" → \" & $m($substringAfter($v,\" → \")) : $m($v)};$d := function($x){$lookup($dh,$x) ? $lookup($dh,$x) : $substringBefore($x,\" (kênh V082)\")};$g := function($l,$x){$x=\"\" or $x=\"—\" ? \"—\" : $replace($l=\"Thời gian đợi lấy kết nối DB\" or $l=\"Thời gian giữ kết nối DB\" ? ($number($x)>=1000 ? $string($round($number($x)/1000,1)) & \" giây\" : $string($round($number($x),1)) & \" ms\") : $l=\"Tỷ lệ pool kết nối đang dùng\" ? $string($round($number($x)*100,0)) & \"%\" : $contains($x,\" \") ? $string($round($number($substringBefore($x,\" \")),1)) & \" \" & $substringAfter($x,\" \") : $x, \".\", \",\")};$la := nut[mainstat!=\"\"].id; $c := canh[(source in $la or target in $la) and ((\"config-discovery\" in $la) or (source!=\"config-discovery\" and target!=\"config-discovery\"))];$co := $append($la,$append($c.source,$c.target));[nut[id in $co].{\"id\":id,\"title\":$m(id),\"mainstat\":mainstat,\"secondarystat\":$contains(secondarystat,\"chưa rõ\") ? \"chưa rõ\" : secondarystat=\"nghi đường gọi\" ? \"đường bị nghi\" : secondarystat,\"color\":color}])",
+     "columns": [
+      {
+       "selector": "id",
+       "text": "id",
+       "type": "string"
+      },
+      {
+       "selector": "title",
+       "text": "title",
+       "type": "string"
+      },
+      {
+       "selector": "mainstat",
+       "text": "mainstat",
+       "type": "string"
+      },
+      {
+       "selector": "secondarystat",
+       "text": "secondarystat",
+       "type": "string"
+      },
+      {
+       "selector": "color",
+       "text": "color",
+       "type": "string"
+      }
+     ]
+    },
+    {
+     "refId": "edges",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "infinity-rca"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "http://localhost:3000/public/rca/paired-d-001/do-thi/V082-V066+H8a/${ca}.json",
+     "url_options": {
+      "method": "GET",
+      "data": ""
+     },
+     "root_selector": "$$.($la := nut[mainstat!=\"\"].id; $c := canh[(source in $la or target in $la) and ((\"config-discovery\" in $la) or (source!=\"config-discovery\" and target!=\"config-discovery\"))];[$c.{\"id\":id,\"source\":source,\"target\":target,\"color\":color,\"thickness\":thickness}])",
+     "columns": [
+      {
+       "selector": "id",
+       "text": "id",
+       "type": "string"
+      },
+      {
+       "selector": "source",
+       "text": "source",
+       "type": "string"
+      },
+      {
+       "selector": "target",
+       "text": "target",
+       "type": "string"
+      },
+      {
+       "selector": "color",
+       "text": "color",
+       "type": "string"
+      },
+      {
+       "selector": "thickness",
+       "text": "thickness",
+       "type": "number"
+      }
+     ]
+    }
+   ],
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "renameByName": {
+       "mainstat": "Hạng",
+       "secondarystat": "Nhận định",
+       "color": "Mức nghi ngờ"
+      }
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "nodes": {},
+    "edges": {}
+   }
+  }
+ ]
+}

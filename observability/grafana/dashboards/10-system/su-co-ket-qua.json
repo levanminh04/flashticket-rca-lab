@@ -1,0 +1,515 @@
+{
+ "uid": "su-co-ket-qua",
+ "id": null,
+ "version": 1,
+ "title": "Kết quả chẩn đoán",
+ "tags": [
+  "FlashTicket"
+ ],
+ "timezone": "Asia/Ho_Chi_Minh",
+ "editable": false,
+ "schemaVersion": 42,
+ "refresh": "",
+ "timepicker": {
+  "hidden": true
+ },
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "ca",
+    "label": "Sự cố",
+    "type": "query",
+    "datasource": {
+     "type": "yesoreyeram-infinity-datasource",
+     "uid": "infinity-rca"
+    },
+    "refresh": 1,
+    "hide": 0,
+    "includeAll": false,
+    "multi": false,
+    "current": {},
+    "options": [],
+    "query": {
+     "queryType": "infinity",
+     "infinityQuery": {
+      "refId": "v",
+      "datasource": {
+       "type": "yesoreyeram-infinity-datasource",
+       "uid": "infinity-rca"
+      },
+      "type": "json",
+      "source": "url",
+      "parser": "backend",
+      "format": "table",
+      "url": "http://localhost:3000/public/rca/online-demo-001/du-lieu/V082-V066+H8a/chi-muc.json",
+      "url_options": {
+       "method": "GET",
+       "data": ""
+      },
+      "root_selector": "$$.([su_co[t_hat>=1797865690]^(>t_hat).{\"__text\":$fromMillis(t_hat*1000,\"[H01]:[m01] [D01]/[M01]\",\"+0700\") & \" · \" & ma,\"__value\":ma}])",
+      "columns": [
+       {
+        "selector": "__text",
+        "text": "__text",
+        "type": "string"
+       },
+       {
+        "selector": "__value",
+        "text": "__value",
+        "type": "string"
+       }
+      ]
+     },
+     "query": "",
+     "refId": "variable"
+    }
+   }
+  ]
+ },
+ "links": [
+  {
+   "type": "link",
+   "title": "Danh sách sự cố",
+   "url": "/d/su-co-danh-sach",
+   "icon": "dashboard",
+   "targetBlank": false,
+   "asDropdown": false,
+   "includeVars": false,
+   "keepTime": false,
+   "tags": [],
+   "tooltip": ""
+  },
+  {
+   "type": "link",
+   "title": "Xem đồ thị phụ thuộc",
+   "url": "/d/su-co-do-thi",
+   "icon": "dashboard",
+   "targetBlank": false,
+   "asDropdown": false,
+   "includeVars": true,
+   "keepTime": false,
+   "tags": [],
+   "tooltip": ""
+  }
+ ],
+ "panels": [
+  {
+   "id": 1,
+   "type": "stat",
+   "title": "Nguyên nhân gốc",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 4
+   },
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "infinity-rca"
+   },
+   "targets": [
+    {
+     "refId": "a",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "infinity-rca"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "http://localhost:3000/public/rca/paired-d-001/${ca}.json",
+     "url_options": {
+      "method": "GET",
+      "data": ""
+     },
+     "root_selector": "$$.($r := $;$ten := {\"api-gateway\": \"Cổng API\", \"booking-service\": \"Dịch vụ đặt vé\", \"event-service\": \"Dịch vụ sự kiện\", \"payment-service\": \"Dịch vụ thanh toán\", \"ticket-service\": \"Dịch vụ phát hành vé\", \"user-service\": \"Dịch vụ người dùng\", \"booking_db\": \"CSDL đặt vé\", \"event_db\": \"CSDL sự kiện\", \"payment_db\": \"CSDL thanh toán\", \"ticket_db\": \"CSDL phát hành vé\", \"mongodb-instance\": \"CSDL người dùng\", \"postgresql-shared-instance\": \"Máy chủ CSDL\", \"cache\": \"Bộ nhớ đệm\", \"broker\": \"Hàng đợi tin nhắn\", \"config-discovery\": \"Cấu hình dịch vụ\", \"keycloak\": \"Đăng nhập\", \"keycloak_db\": \"CSDL đăng nhập\"};$dh := {\"Thời gian đợi lấy kết nối DB\": \"Thời gian đợi kết nối cơ sở dữ liệu\", \"Thời gian giữ kết nối DB\": \"Thời gian giữ kết nối cơ sở dữ liệu\", \"Tỷ lệ pool kết nối đang dùng\": \"Tỷ lệ kết nối đang dùng\", \"Yêu cầu đang đợi kết nối\": \"Số yêu cầu đang đợi kết nối\", \"Lượt hết hạn đợi kết nối\": \"Số lượt đợi kết nối quá hạn\", \"Thời gian cả yêu cầu\": \"Thời gian xử lý một yêu cầu\", \"Thời gian chờ bên được gọi\": \"Thời gian chờ bên được gọi trả lời\", \"Không đáp kiểm tra sống\": \"Dịch vụ không trả lời\", \"CPU dùng (nhân)\": \"CPU đang dùng (nhân)\"};$m := function($x){$lookup($ten,$x) ? $lookup($ten,$x) : $x};$n := function($v){$contains($v,\" → \") ? $m($substringBefore($v,\" → \")) & \" → \" & $m($substringAfter($v,\" → \")) : $m($v)};$d := function($x){$lookup($dh,$x) ? $lookup($dh,$x) : $substringBefore($x,\" (kênh V082)\")};$g := function($l,$x){$x=\"\" or $x=\"—\" ? \"—\" : $replace($l=\"Thời gian đợi lấy kết nối DB\" or $l=\"Thời gian giữ kết nối DB\" ? ($number($x)>=1000 ? $string($round($number($x)/1000,1)) & \" giây\" : $string($round($number($x),1)) & \" ms\") : $l=\"Tỷ lệ pool kết nối đang dùng\" ? $string($round($number($x)*100,0)) & \"%\" : $contains($x,\" \") ? $string($round($number($substringBefore($x,\" \")),1)) & \" \" & $substringAfter($x,\" \") : $x, \".\", \",\")};$b := $exists($r.bang_xep_hang) ? $r.bang_xep_hang : $r.xep_hang.{\"hang\":rank,\"tang\":1,\"vi_tri\":[location]};[{\"v\":$r.trang_thai!=\"xong\" ? $r.so_sanh[-1].nguyen_nhan : ($h := $b[hang=1 and tang<=2];$count($h)=0 ? \"Chưa tìm thấy vị trí bất thường\" : $join([$h.vi_tri.$n($)],\", \") & ($h[0].tang=2 ? \" (bằng chứng chưa đủ)\" : \"\"))}])",
+     "columns": [
+      {
+       "selector": "v",
+       "text": "v",
+       "type": "string"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "—",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "#E02F44"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": [],
+     "fields": "/.*/"
+    },
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "text": {
+     "valueSize": 34
+    }
+   }
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Lỗi bắt đầu lúc (ước lượng)",
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "infinity-rca"
+   },
+   "targets": [
+    {
+     "refId": "a",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "infinity-rca"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "http://localhost:3000/public/rca/paired-d-001/${ca}.json",
+     "url_options": {
+      "method": "GET",
+      "data": ""
+     },
+     "root_selector": "$$.($r := $;$ten := {\"api-gateway\": \"Cổng API\", \"booking-service\": \"Dịch vụ đặt vé\", \"event-service\": \"Dịch vụ sự kiện\", \"payment-service\": \"Dịch vụ thanh toán\", \"ticket-service\": \"Dịch vụ phát hành vé\", \"user-service\": \"Dịch vụ người dùng\", \"booking_db\": \"CSDL đặt vé\", \"event_db\": \"CSDL sự kiện\", \"payment_db\": \"CSDL thanh toán\", \"ticket_db\": \"CSDL phát hành vé\", \"mongodb-instance\": \"CSDL người dùng\", \"postgresql-shared-instance\": \"Máy chủ CSDL\", \"cache\": \"Bộ nhớ đệm\", \"broker\": \"Hàng đợi tin nhắn\", \"config-discovery\": \"Cấu hình dịch vụ\", \"keycloak\": \"Đăng nhập\", \"keycloak_db\": \"CSDL đăng nhập\"};$dh := {\"Thời gian đợi lấy kết nối DB\": \"Thời gian đợi kết nối cơ sở dữ liệu\", \"Thời gian giữ kết nối DB\": \"Thời gian giữ kết nối cơ sở dữ liệu\", \"Tỷ lệ pool kết nối đang dùng\": \"Tỷ lệ kết nối đang dùng\", \"Yêu cầu đang đợi kết nối\": \"Số yêu cầu đang đợi kết nối\", \"Lượt hết hạn đợi kết nối\": \"Số lượt đợi kết nối quá hạn\", \"Thời gian cả yêu cầu\": \"Thời gian xử lý một yêu cầu\", \"Thời gian chờ bên được gọi\": \"Thời gian chờ bên được gọi trả lời\", \"Không đáp kiểm tra sống\": \"Dịch vụ không trả lời\", \"CPU dùng (nhân)\": \"CPU đang dùng (nhân)\"};$m := function($x){$lookup($ten,$x) ? $lookup($ten,$x) : $x};$n := function($v){$contains($v,\" → \") ? $m($substringBefore($v,\" → \")) & \" → \" & $m($substringAfter($v,\" → \")) : $m($v)};$d := function($x){$lookup($dh,$x) ? $lookup($dh,$x) : $substringBefore($x,\" (kênh V082)\")};$g := function($l,$x){$x=\"\" or $x=\"—\" ? \"—\" : $replace($l=\"Thời gian đợi lấy kết nối DB\" or $l=\"Thời gian giữ kết nối DB\" ? ($number($x)>=1000 ? $string($round($number($x)/1000,1)) & \" giây\" : $string($round($number($x),1)) & \" ms\") : $l=\"Tỷ lệ pool kết nối đang dùng\" ? $string($round($number($x)*100,0)) & \"%\" : $contains($x,\" \") ? $string($round($number($substringBefore($x,\" \")),1)) & \" \" & $substringAfter($x,\" \") : $x, \".\", \",\")};$b := $exists($r.bang_xep_hang) ? $r.bang_xep_hang : $r.xep_hang.{\"hang\":rank,\"tang\":1,\"vi_tri\":[location]};[{\"v\":$type($r.t0)=\"number\" ? $fromMillis($r.t0*1000,\"[H01]:[m01]:[s01]\",\"+0700\") : \"Chưa rõ\"}])",
+     "columns": [
+      {
+       "selector": "v",
+       "text": "v",
+       "type": "string"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "—",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "text"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": [],
+     "fields": "/.*/"
+    },
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "text": {
+     "valueSize": 34
+    }
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Hệ thống phát cảnh báo lúc",
+   "gridPos": {
+    "x": 18,
+    "y": 0,
+    "w": 6,
+    "h": 4
+   },
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "infinity-rca"
+   },
+   "targets": [
+    {
+     "refId": "a",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "infinity-rca"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "http://localhost:3000/public/rca/paired-d-001/${ca}.json",
+     "url_options": {
+      "method": "GET",
+      "data": ""
+     },
+     "root_selector": "$$.($r := $;$ten := {\"api-gateway\": \"Cổng API\", \"booking-service\": \"Dịch vụ đặt vé\", \"event-service\": \"Dịch vụ sự kiện\", \"payment-service\": \"Dịch vụ thanh toán\", \"ticket-service\": \"Dịch vụ phát hành vé\", \"user-service\": \"Dịch vụ người dùng\", \"booking_db\": \"CSDL đặt vé\", \"event_db\": \"CSDL sự kiện\", \"payment_db\": \"CSDL thanh toán\", \"ticket_db\": \"CSDL phát hành vé\", \"mongodb-instance\": \"CSDL người dùng\", \"postgresql-shared-instance\": \"Máy chủ CSDL\", \"cache\": \"Bộ nhớ đệm\", \"broker\": \"Hàng đợi tin nhắn\", \"config-discovery\": \"Cấu hình dịch vụ\", \"keycloak\": \"Đăng nhập\", \"keycloak_db\": \"CSDL đăng nhập\"};$dh := {\"Thời gian đợi lấy kết nối DB\": \"Thời gian đợi kết nối cơ sở dữ liệu\", \"Thời gian giữ kết nối DB\": \"Thời gian giữ kết nối cơ sở dữ liệu\", \"Tỷ lệ pool kết nối đang dùng\": \"Tỷ lệ kết nối đang dùng\", \"Yêu cầu đang đợi kết nối\": \"Số yêu cầu đang đợi kết nối\", \"Lượt hết hạn đợi kết nối\": \"Số lượt đợi kết nối quá hạn\", \"Thời gian cả yêu cầu\": \"Thời gian xử lý một yêu cầu\", \"Thời gian chờ bên được gọi\": \"Thời gian chờ bên được gọi trả lời\", \"Không đáp kiểm tra sống\": \"Dịch vụ không trả lời\", \"CPU dùng (nhân)\": \"CPU đang dùng (nhân)\"};$m := function($x){$lookup($ten,$x) ? $lookup($ten,$x) : $x};$n := function($v){$contains($v,\" → \") ? $m($substringBefore($v,\" → \")) & \" → \" & $m($substringAfter($v,\" → \")) : $m($v)};$d := function($x){$lookup($dh,$x) ? $lookup($dh,$x) : $substringBefore($x,\" (kênh V082)\")};$g := function($l,$x){$x=\"\" or $x=\"—\" ? \"—\" : $replace($l=\"Thời gian đợi lấy kết nối DB\" or $l=\"Thời gian giữ kết nối DB\" ? ($number($x)>=1000 ? $string($round($number($x)/1000,1)) & \" giây\" : $string($round($number($x),1)) & \" ms\") : $l=\"Tỷ lệ pool kết nối đang dùng\" ? $string($round($number($x)*100,0)) & \"%\" : $contains($x,\" \") ? $string($round($number($substringBefore($x,\" \")),1)) & \" \" & $substringAfter($x,\" \") : $x, \".\", \",\")};$b := $exists($r.bang_xep_hang) ? $r.bang_xep_hang : $r.xep_hang.{\"hang\":rank,\"tang\":1,\"vi_tri\":[location]};[{\"v\":$type($r.t)=\"number\" ? $fromMillis($r.t*1000,\"[H01]:[m01]:[s01]\",\"+0700\") : \"Chưa rõ\"}])",
+     "columns": [
+      {
+       "selector": "v",
+       "text": "v",
+       "type": "string"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "—",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "text"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": true,
+     "calcs": [],
+     "fields": "/.*/"
+    },
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "auto",
+    "text": {
+     "valueSize": 34
+    }
+   }
+  },
+  {
+   "id": 4,
+   "type": "table",
+   "title": "Xếp hạng các vị trí nghi ngờ",
+   "gridPos": {
+    "x": 0,
+    "y": 4,
+    "w": 24,
+    "h": 10
+   },
+   "datasource": {
+    "type": "yesoreyeram-infinity-datasource",
+    "uid": "infinity-rca"
+   },
+   "targets": [
+    {
+     "refId": "a",
+     "datasource": {
+      "type": "yesoreyeram-infinity-datasource",
+      "uid": "infinity-rca"
+     },
+     "type": "json",
+     "source": "url",
+     "parser": "backend",
+     "format": "table",
+     "url": "http://localhost:3000/public/rca/paired-d-001/${ca}.json",
+     "url_options": {
+      "method": "GET",
+      "data": ""
+     },
+     "root_selector": "$$.($r := $;$ten := {\"api-gateway\": \"Cổng API\", \"booking-service\": \"Dịch vụ đặt vé\", \"event-service\": \"Dịch vụ sự kiện\", \"payment-service\": \"Dịch vụ thanh toán\", \"ticket-service\": \"Dịch vụ phát hành vé\", \"user-service\": \"Dịch vụ người dùng\", \"booking_db\": \"CSDL đặt vé\", \"event_db\": \"CSDL sự kiện\", \"payment_db\": \"CSDL thanh toán\", \"ticket_db\": \"CSDL phát hành vé\", \"mongodb-instance\": \"CSDL người dùng\", \"postgresql-shared-instance\": \"Máy chủ CSDL\", \"cache\": \"Bộ nhớ đệm\", \"broker\": \"Hàng đợi tin nhắn\", \"config-discovery\": \"Cấu hình dịch vụ\", \"keycloak\": \"Đăng nhập\", \"keycloak_db\": \"CSDL đăng nhập\"};$dh := {\"Thời gian đợi lấy kết nối DB\": \"Thời gian đợi kết nối cơ sở dữ liệu\", \"Thời gian giữ kết nối DB\": \"Thời gian giữ kết nối cơ sở dữ liệu\", \"Tỷ lệ pool kết nối đang dùng\": \"Tỷ lệ kết nối đang dùng\", \"Yêu cầu đang đợi kết nối\": \"Số yêu cầu đang đợi kết nối\", \"Lượt hết hạn đợi kết nối\": \"Số lượt đợi kết nối quá hạn\", \"Thời gian cả yêu cầu\": \"Thời gian xử lý một yêu cầu\", \"Thời gian chờ bên được gọi\": \"Thời gian chờ bên được gọi trả lời\", \"Không đáp kiểm tra sống\": \"Dịch vụ không trả lời\", \"CPU dùng (nhân)\": \"CPU đang dùng (nhân)\"};$m := function($x){$lookup($ten,$x) ? $lookup($ten,$x) : $x};$n := function($v){$contains($v,\" → \") ? $m($substringBefore($v,\" → \")) & \" → \" & $m($substringAfter($v,\" → \")) : $m($v)};$d := function($x){$lookup($dh,$x) ? $lookup($dh,$x) : $substringBefore($x,\" (kênh V082)\")};$g := function($l,$x){$x=\"\" or $x=\"—\" ? \"—\" : $replace($l=\"Thời gian đợi lấy kết nối DB\" or $l=\"Thời gian giữ kết nối DB\" ? ($number($x)>=1000 ? $string($round($number($x)/1000,1)) & \" giây\" : $string($round($number($x),1)) & \" ms\") : $l=\"Tỷ lệ pool kết nối đang dùng\" ? $string($round($number($x)*100,0)) & \"%\" : $contains($x,\" \") ? $string($round($number($substringBefore($x,\" \")),1)) & \" \" & $substringAfter($x,\" \") : $x, \".\", \",\")};$b := $exists($r.bang_xep_hang) ? $r.bang_xep_hang : $r.xep_hang.{\"hang\":rank,\"tang\":1,\"vi_tri\":[location]};$r.trang_thai!=\"xong\" ? [{\"hang\":\"—\",\"vi_tri\":$r.so_sanh[-1].nguyen_nhan}] : [$b[tang<=3 and hang<=5].($h := $; $v := vi_tri[0];$l := $r.lan_truyen[noi=$v]; $e := $h.hang=1 or $count($l)=0 ? $r.bang_chung[vi_tri=$v][0] : $l[truoc!=\"—\"][0];{\"hang\":$string(hang),\"vi_tri\":$join([vi_tri.$n($)],\", \"),\"nhan_dinh\": hang=1 ? (tang=1 ? \"Nghi là nguyên nhân gốc\" : \"Nghi ngờ nhất, bằng chứng chưa đủ\") : $count($l)>0 or tang=3 ? \"Chậm theo\" & ($exists($e.do) and $e.do!=\"—\" ? \", vì chờ \" & $n($e.do) : \"\") : tang=1 ? \"Cũng có bằng chứng\" : \"Có bất thường, chưa đủ bằng chứng\",\"dau_hieu\":$exists($e) ? $d($e.dau_hieu) : \"—\",\"truoc\":$exists($e) ? $g($e.dau_hieu,$e.truoc) : \"—\",\"sau\":$exists($e) ? $g($e.dau_hieu,$e.sau) : \"—\"})])",
+     "columns": [
+      {
+       "selector": "hang",
+       "text": "hang",
+       "type": "string"
+      },
+      {
+       "selector": "vi_tri",
+       "text": "vi_tri",
+       "type": "string"
+      },
+      {
+       "selector": "nhan_dinh",
+       "text": "nhan_dinh",
+       "type": "string"
+      },
+      {
+       "selector": "dau_hieu",
+       "text": "dau_hieu",
+       "type": "string"
+      },
+      {
+       "selector": "truoc",
+       "text": "truoc",
+       "type": "string"
+      },
+      {
+       "selector": "sau",
+       "text": "sau",
+       "type": "string"
+      }
+     ]
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "—",
+     "custom": {
+      "filterable": false,
+      "cellOptions": {
+       "type": "auto",
+       "wrapText": true
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Hạng"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 80
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Vị trí"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 290
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Nhận định"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 330
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Bình thường"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 140
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Khi có lỗi"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 140
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Nhận định"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text",
+         "wrapText": true
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "text"
+        }
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "regex",
+          "options": {
+           "pattern": "^(Nghi.*)$",
+           "result": {
+            "text": "$1",
+            "color": "#E02F44",
+            "index": 0
+           }
+          }
+         },
+         {
+          "type": "regex",
+          "options": {
+           "pattern": "^(Chậm theo.*)$",
+           "result": {
+            "text": "$1",
+            "color": "#FF9830",
+            "index": 1
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "hang": 0,
+       "vi_tri": 1,
+       "nhan_dinh": 2,
+       "dau_hieu": 3,
+       "truoc": 4,
+       "sau": 5
+      },
+      "renameByName": {
+       "hang": "Hạng",
+       "vi_tri": "Vị trí",
+       "nhan_dinh": "Nhận định",
+       "dau_hieu": "Dấu hiệu chính",
+       "truoc": "Bình thường",
+       "sau": "Khi có lỗi"
+      }
+     }
+    }
+   ],
+   "options": {
+    "showHeader": true,
+    "cellHeight": "lg",
+    "footer": {
+     "show": false
+    }
+   }
+  }
+ ]
+}

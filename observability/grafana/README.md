@@ -10,6 +10,9 @@ Bố cục do T-068 dựng (repo RCA `tasks/T-068-don-grafana/`). Mỗi thư m�
 | `dashboards/20-incidents/rca-incidents.json` | RCA — sự cố | `t065-l8b-rca` |
 | `dashboards/30-replay/rca-replay.json` | RCA — phát lại có đáp án | `t065-l8b-phat-lai` |
 
+Ba trang gọn cho người dùng (24/12, T-087), nằm cùng thư mục Hệ thống FlashTicket, sinh bằng `build_user_pages.py`; trang cũ giữ nguyên:
+`su-co-danh-sach` (Danh sách sự cố) → `su-co-ket-qua` (Kết quả chẩn đoán) → `su-co-do-thi` (Đồ thị phụ thuộc).
+
 UID giữ tên cũ vì dữ liệu đồ thị đã xuất (`detail__url`) và link đã gửi trỏ theo UID ([docs/name-map.md](../../docs/name-map.md)).
 Bộ dữ liệu hiển thị mặc định: `/srv/flashticket-rca/rca/results/dev` (trước 11/2026: `rca-results/t065-l11-001`).
 
