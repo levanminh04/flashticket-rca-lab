@@ -151,16 +151,27 @@ def graph():
     nut = ('$$.(' + CHUNG + loc + '$co := $append($la,$append($c.source,$c.target));'
            '[nut[id in $co].{"id":id,"title":$m(id),"mainstat":mainstat,'
            '"secondarystat":$contains(secondarystat,"chưa rõ") ? "chưa rõ" : secondarystat="nghi đường gọi" ? "đường bị nghi" : secondarystat,"color":color}])')
-    canh = '$$.(' + loc + '[$c.{"id":id,"source":source,"target":target,"color":color,"thickness":thickness}])'
+    # Chữ trên cạnh: chỉ lấy cửa sổ sau cảnh báo (_A, 5 phút). Cửa sổ "nền" (_N) của file đồ thị nằm sát trước cảnh báo nên
+    # lẫn lúc lỗi đã bắt đầu, không dùng làm số bình thường.
+    canh = ('$$.(' + loc + '$s := function($x){$replace($formatNumber($x,"#,##0"),",",".")};'
+            '$ms := function($x){$replace($x>=1000 ? $string($round($x/1000,1)) & " giây" : '
+            '$string($round($x,$x>=10 ? 0 : 1)) & " ms",".",",")};'
+            '[$c.{"id":id,"source":source,"target":target,"color":color,"thickness":thickness,'
+            '"mainstat":$s(detail__so_A) & '
+            '(detail__loai="db" ? " lệnh" : $contains(detail__loai,"rabbitmq") ? " tin nhắn" : " lượt gọi") & '
+            '(detail__so_A>0 ? " · " & $s(detail__loi_A) & " lỗi" : ""),'
+            '"secondarystat":$type(detail__p95_A_ms)="number" ? "p95 " & $ms(detail__p95_A_ms) : "—"}])')
     return page(DT_UID, 'Đồ thị phụ thuộc', [
         {'id': 1, 'type': 'nodeGraph', 'title': 'Đồ thị phụ thuộc — đỏ: nghi là nguồn lỗi · cam: chỉ chậm theo · xám: bình thường hoặc chưa đủ bằng chứng',
          'gridPos': {'x': 0, 'y': 0, 'w': 24, 'h': 20}, 'datasource': INF,
-         'description': 'Ẩn các vị trí bình thường không nối với nơi nào có bất thường. Số # là hạng trong bảng xếp hạng.',
+         'description': 'Ẩn các vị trí bình thường không nối với nơi nào có bất thường. Số # là hạng trong bảng xếp hạng. '
+                        'Rê chuột vào một nút để xem số trên đường nối, đo trong 5 phút sau cảnh báo; p95: 95% số lượt nhanh hơn mức này.',
          'targets': [infinity('nodes', DO_THI, nut, [(c, 'string') for c in ('id', 'title', 'mainstat', 'secondarystat', 'color')]),
                      infinity('edges', DO_THI, canh, [('id', 'string'), ('source', 'string'), ('target', 'string'), ('color', 'string'),
-                                                      ('thickness', 'number')])],
-         'transformations': [{'id': 'organize', 'options': {'renameByName': {  # chữ ở chú thích góc trái
-             'mainstat': 'Hạng', 'secondarystat': 'Nhận định', 'color': 'Mức nghi ngờ'}}}],
+                                                      ('thickness', 'number'), ('mainstat', 'string'), ('secondarystat', 'string')])],
+         'transformations': [{'id': 'organize', 'filter': {'id': 'byRefId', 'options': ref}, 'options': {'renameByName': ten}}
+                             for ref, ten in (('nodes', {'mainstat': 'Hạng', 'secondarystat': 'Nhận định', 'color': 'Mức nghi ngờ'}),
+                                              ('edges', {'mainstat': 'Trong 5 phút sau cảnh báo', 'secondarystat': 'Thời gian đáp ứng'}))],
          'fieldConfig': {'defaults': {}, 'overrides': []}, 'options': {'nodes': {}, 'edges': {}}}],
         **chung((KQ_UID, 'Kết quả chẩn đoán'), (DS_UID, 'Danh sách sự cố')))
 

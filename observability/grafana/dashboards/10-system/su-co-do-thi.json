@@ -111,7 +111,7 @@
     "type": "yesoreyeram-infinity-datasource",
     "uid": "infinity-rca"
    },
-   "description": "Ẩn các vị trí bình thường không nối với nơi nào có bất thường. Số # là hạng trong bảng xếp hạng.",
+   "description": "Ẩn các vị trí bình thường không nối với nơi nào có bất thường. Số # là hạng trong bảng xếp hạng. Rê chuột vào một nút để xem số trên đường nối, đo trong 5 phút sau cảnh báo; p95: 95% số lượt nhanh hơn mức này.",
    "targets": [
     {
      "refId": "nodes",
@@ -172,7 +172,7 @@
       "method": "GET",
       "data": ""
      },
-     "root_selector": "$$.($la := nut[mainstat!=\"\"].id; $c := canh[(source in $la or target in $la) and ((\"config-discovery\" in $la) or (source!=\"config-discovery\" and target!=\"config-discovery\"))];[$c.{\"id\":id,\"source\":source,\"target\":target,\"color\":color,\"thickness\":thickness}])",
+     "root_selector": "$$.($la := nut[mainstat!=\"\"].id; $c := canh[(source in $la or target in $la) and ((\"config-discovery\" in $la) or (source!=\"config-discovery\" and target!=\"config-discovery\"))];$s := function($x){$replace($formatNumber($x,\"#,##0\"),\",\",\".\")};$ms := function($x){$replace($x>=1000 ? $string($round($x/1000,1)) & \" giây\" : $string($round($x,$x>=10 ? 0 : 1)) & \" ms\",\".\",\",\")};[$c.{\"id\":id,\"source\":source,\"target\":target,\"color\":color,\"thickness\":thickness,\"mainstat\":$s(detail__so_A) & (detail__loai=\"db\" ? \" lệnh\" : $contains(detail__loai,\"rabbitmq\") ? \" tin nhắn\" : \" lượt gọi\") & (detail__so_A>0 ? \" · \" & $s(detail__loi_A) & \" lỗi\" : \"\"),\"secondarystat\":$type(detail__p95_A_ms)=\"number\" ? \"p95 \" & $ms(detail__p95_A_ms) : \"—\"}])",
      "columns": [
       {
        "selector": "id",
@@ -198,6 +198,16 @@
        "selector": "thickness",
        "text": "thickness",
        "type": "number"
+      },
+      {
+       "selector": "mainstat",
+       "text": "mainstat",
+       "type": "string"
+      },
+      {
+       "selector": "secondarystat",
+       "text": "secondarystat",
+       "type": "string"
       }
      ]
     }
@@ -205,11 +215,28 @@
    "transformations": [
     {
      "id": "organize",
+     "filter": {
+      "id": "byRefId",
+      "options": "nodes"
+     },
      "options": {
       "renameByName": {
        "mainstat": "Hạng",
        "secondarystat": "Nhận định",
        "color": "Mức nghi ngờ"
+      }
+     }
+    },
+    {
+     "id": "organize",
+     "filter": {
+      "id": "byRefId",
+      "options": "edges"
+     },
+     "options": {
+      "renameByName": {
+       "mainstat": "Trong 5 phút sau cảnh báo",
+       "secondarystat": "Thời gian đáp ứng"
       }
      }
     }
